@@ -94,6 +94,10 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #page{position:absolute;background:#fff;border-radius:24px;overflow:hidden}
 #page svg{width:100%;height:100%;display:block}
 #rub{position:absolute;border-radius:24px;touch-action:none}
+/* celebrations */
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+#cheer{position:fixed;left:max(16px,env(safe-area-inset-left));right:112px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 12px));z-index:16;pointer-events:none;display:flex;justify-content:center}
+#cheer b{background:#fff;color:var(--ink);font-size:clamp(22px,6.4vw,32px);font-weight:800;line-height:1.1;text-align:center;padding:14px 20px;border-radius:22px;box-shadow:0 4px 0 rgba(31,51,80,.18);animation:pop .4s}
 /* draw */
 #paper{flex:1;min-height:0;background:#fff;border-radius:22px;overflow:hidden;margin:10px 0;touch-action:none}
 #paper canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -110,9 +114,13 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .ph img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none}
 .ph div{flex:1;min-width:0;display:grid;gap:8px}
 .ph button{justify-self:start;padding:8px 0;font-size:15px;font-weight:600;color:#b3261e}
+.ph .two{width:104px;flex:none;gap:6px}
+.ph .two img{width:104px;height:auto;max-height:130px;object-fit:contain;background:#fff;border:1px solid var(--seam)}
+.ph input[type=range]{width:100%;height:32px;touch-action:none;accent-color:var(--ink)}
+#panel .ph .ends{display:flex;justify-content:space-between}
+.addb{display:block;text-align:center;padding:14px;border-radius:14px;background:var(--wall);font-weight:700;position:relative;overflow:hidden}
+.addb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .ph .note{color:#b3261e;font-weight:600}
-#add{display:block;text-align:center;padding:14px;border-radius:14px;background:var(--wall);font-weight:700;position:relative;overflow:hidden}
-#add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 #panel small{font-size:14px;font-weight:400;display:block}
 #panel input[type=text],#panel textarea{font:inherit;width:100%;padding:12px;border:2px solid var(--seam);border-radius:12px;-webkit-user-select:text;user-select:text;color:inherit;background:#fff}
 #panel label{font-weight:600;display:block}
@@ -160,19 +168,23 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 <section id="color" class="screen game" data-redo="1" style="--bg:#cdeef0" hidden><div class="bar"></div><div class="stage" id="cstage"><div id="page"></div><canvas id="rub"></canvas></div></section>
 <section id="draw" class="screen game" style="--bg:#d9cdf0" hidden><div class="bar"></div><div id="paper"><canvas></canvas></div><div id="crayons"></div></section>
 
+<canvas id="party"></canvas><div id="cheer" aria-live="polite"></div>
+
 <section id="panel" class="screen" hidden>
   <h1>For grown-ups</h1>
   <p id="pstatus"></p>
   <label>Her name (optional, stays on this phone)<input id="name" type="text" maxlength="20" autocomplete="off"></label>
   <label>Say it like (only if the voice gets her name wrong)<input id="sayas" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-  <div><b>Photos to spell</b><small>Pick photos, then type a word for each. They stay on this phone and are never uploaded. A photo with her name is shown when she spells her name.</small><div id="plist"></div><p id="pmsg" role="status"></p><label id="add">Add photos<input id="pick" type="file" accept="image/*" multiple></label></div>
+  <div><b>Photos to spell</b><small>Pick photos, then type a word for each. They stay on this phone and are never uploaded. A photo with her name is shown when she spells her name.</small><div id="plist"></div><p id="pmsg" role="status"></p><label class="addb">Add photos<input id="pick" type="file" accept="image/*" multiple></label></div>
+  <div><b>Pictures to color</b><small>The app takes out the color and keeps the outlines, then she rubs it back in. Bold, simple pictures work best: one person, animal or thing on a plain background. They stay on this phone and are never uploaded.</small><div id="clist"></div><p id="cmsg" role="status"></p><label class="addb">Add pictures to color<input id="cpick" type="file" accept="image/*" multiple></label></div>
+  <label class="sw"><input id="mine" type="checkbox">Only use my pictures in Coloring</label>
   <label>Other words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Clear this list to spell only photos and her name.</small></label>
   <label class="sw"><input id="hint" type="checkbox">Show faint letters to match</label>
   <label class="sw"><input id="voice" type="checkbox">Voice and sounds (off to start)</label>
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
-  <small>Version 5</small>
+  <small>Version 6</small>
 </section>
 
 <script>
@@ -201,15 +213,41 @@ const spokenName=()=>store.get('sayas','').trim()||store.get('name','').trim();
 const nm=()=>{const n=spokenName();return n&&rnd(2)?', '+n:''};
 const praise=()=>['You did it','Nice work','That’s it'][rnd(3)]+nm()+'! ';
 
+/* celebrations: small sparkles for a right step, a big show for a finish */
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, pcv=$('#party'), px=pcv.getContext('2d'), BRIGHT=['#e5484d','#f6b91a','#2f7fd8','#3fa35b','#8a5cc9','#f0803c','#ee6fa4'];
+let bits=[],raf=0,last=0,veil=null,cheerT,showN=rnd(3);
+const some=a=>a[rnd(a.length)], between=(a,b)=>a+Math.random()*(b-a);
+function starPath(q){px.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,k=i%2?q*.48:q;px.lineTo(k*Math.cos(a),k*Math.sin(a))}px.closePath();px.lineJoin='round'}
+const DRAW={
+ balloon(b){const w=b.q,h=b.q*1.2;px.rotate(Math.sin(b.t*2+b.o)*.1);px.strokeStyle='#1f335066';px.lineWidth=2;px.beginPath();px.moveTo(0,h);px.quadraticCurveTo(10*Math.sin(b.t*3+b.o),h+w*.7,0,h+w*1.4);px.stroke();px.fillStyle=b.c;px.beginPath();px.ellipse(0,0,w,h,0,0,7);px.fill();px.beginPath();px.moveTo(-6,h+8);px.lineTo(6,h+8);px.lineTo(0,h-3);px.fill();px.fillStyle='#ffffff88';px.beginPath();px.ellipse(-w*.38,-h*.4,w*.16,h*.24,.5,0,7);px.fill()},
+ shoot(b){const a=Math.atan2(b.vy,b.vx),l=b.q*9;px.save();px.rotate(a);const g=px.createLinearGradient(0,0,-l,0);g.addColorStop(0,b.c);g.addColorStop(1,b.c+'00');px.fillStyle=g;px.beginPath();px.moveTo(0,-b.q*.55);px.lineTo(-l,0);px.lineTo(0,b.q*.55);px.fill();px.restore();px.rotate(b.t*5);px.fillStyle='#fff6c9';starPath(b.q);px.fill()},
+ paper(b){px.rotate(b.t*b.o);px.scale(1,Math.cos(b.t*6+b.o));px.fillStyle=b.c;px.fillRect(-b.q,-b.q*.55,b.q*2,b.q*1.1)},
+ star(b){px.globalAlpha=Math.max(0,1-b.t/b.life);px.rotate(b.t*3);px.fillStyle=b.c;px.strokeStyle='#fff';px.lineWidth=3;starPath(b.q);px.stroke();px.fill()}};
+function tick(now){const dt=Math.min(.04,(now-last)/1000||.016),W=innerWidth,H=innerHeight;last=now;px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pcv.width,pcv.height);const d=pcv.width/W;
+ if(veil!==null){veil+=dt;const a=Math.max(0,Math.min(1,veil*3,(2.9-veil)*2));px.fillStyle=`rgba(24,32,84,${a*.62})`;px.fillRect(0,0,pcv.width,pcv.height);if(veil>2.9)veil=null}
+ bits=bits.filter(b=>{b.wait-=dt;if(b.wait>0)return true;b.t+=dt;b.vy+=(b.g||0)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.t>b.life)return false;px.setTransform(d,0,0,d,b.x*d,b.y*d);px.globalAlpha=1;DRAW[b.k](b);px.globalAlpha=1;return true});
+ if(bits.length||veil!==null)raf=requestAnimationFrame(tick);else{raf=0;px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pcv.width,pcv.height)}}
+function go(){if(!raf){const d=Math.min(devicePixelRatio||1,2);pcv.width=innerWidth*d;pcv.height=innerHeight*d;last=performance.now();raf=requestAnimationFrame(tick)}}
+const bit=o=>bits.push({t:0,wait:0,vx:0,vy:0,o:Math.random()*6,life:4,c:some(BRIGHT),...o});
+function sparkle(el){if(calm)return;const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;for(let i=0;i<9;i++){const a=i*.698+Math.random()*.4,v=between(110,210);bit({k:'star',x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),g:160,q:between(7,12),life:.75})}go()}
+const SHOWS=[
+ (W,H)=>{for(let i=0;i<16;i++)bit({k:'balloon',x:between(.06,.94)*W,y:H+90,vx:between(-14,14),vy:-H*between(.42,.62),q:between(26,42),wait:i*.07,life:3.4})},
+ (W,H)=>{veil=0;for(let i=0;i<11;i++)bit({k:'shoot',x:between(-.35,.55)*W,y:between(-.1,.3)*H,vx:W*between(.75,1.05),vy:H*between(.28,.42),q:between(11,20),wait:.15+i*.16,life:1.7,c:some(['#ffd34d','#ff9fcb','#9fe0ff','#ffffff'])})},
+ (W,H)=>{for(let i=0;i<90;i++){const l=i%2;bit({k:i%6?'paper':'star',x:l?-10:W+10,y:H*.62,vx:(l?1:-1)*between(.15,1.15)*W,vy:-H*between(.55,1.05),g:H*1.15,q:i%6?between(6,10):13,life:i%6?3:2.4})}}];
+const CHEERS=['You did it!','Way to go!','Great job!','Hooray!','Wow, look at that!','You worked so hard!'];
+function party(quiet){stopParty();if(!calm){SHOWS[showN++%SHOWS.length](innerWidth,innerHeight);go()}
+ if(!quiet){const b=document.createElement('b'),n=store.get('name','').trim(),c=some(CHEERS);b.textContent=n&&rnd(2)?c.replace(/!$/,', '+n+'!'):c;$('#cheer').append(b);cheerT=setTimeout(()=>b.remove(),3000)}}
+function stopParty(){clearTimeout(cheerT);$('#cheer').innerHTML='';bits=[];veil=null}
+
 /* navigation */
 let current=null,prompt='';
 $$('.game').forEach(g=>{const b=g.querySelector('.bar');b.innerHTML=`<button class="round h" aria-label="Home">${ICON.home}</button><div class="ask"></div><button class="round r${g.id==='draw'||g.dataset.redo?'':' say'}" aria-label="${g.id==='draw'?'New page':g.dataset.redo?'Start over':'Say it again'}">${g.id==='draw'?ICON.clear:g.dataset.redo?ICON.redo:ICON.say}</button>`;
  b.querySelector('.h').onclick=()=>show(null);
  b.querySelector('.r').onclick=()=>g.id==='draw'?wipe():g.dataset.redo?startOver[g.id]():say(prompt)});
 function ask(t,spoken){prompt=spoken||t;$('#'+current+' .ask').textContent=t;say(prompt)}
-function show(id){hush();current=id;$$('.game').forEach(g=>g.hidden=g.id!==id);$('#home').hidden=!!id;if(id==='spell')spellRound=0;if(id)games[id]()}
+function show(id){hush();stopParty();current=id;$$('.game').forEach(g=>g.hidden=g.id!==id);$('#home').hidden=!!id;if(id==='spell')spellRound=0;if(id)games[id]()}
 $$('.win').forEach(b=>b.onclick=()=>{ding();show(b.dataset.go)});
-function nextBtn(id){const s=$('#'+id+' .stage'),b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next');b.innerHTML=ICON.next;b.onclick=()=>{b.remove();games[id]()};s.append(b)}
+function nextBtn(id){const s=$('#'+id+' .stage'),b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next');b.innerHTML=ICON.next;b.onclick=()=>{stopParty();b.remove();games[id]()};s.append(b)}
 const clearNext=id=>$('#'+id+' .next')?.remove();
 
 /* dragging: drop() returns true when the piece stays put */
@@ -233,8 +271,8 @@ const dbp=new Promise((ok,no)=>{try{const q=indexedDB.open('kid-games',1);q.onup
 const idb=(mode,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
 const loaded=idb('readonly',o=>o.getAll()).then(a=>photos=a).catch(()=>{});
 const pmsg=t=>$('#pmsg').textContent=t;
-async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
- const k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+async function shrink(file,max=720){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+ const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}finally{URL.revokeObjectURL(u)}}
 function photoRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<img alt=""><div><input type="text" class="w" maxlength="24" placeholder="Word, like Grandma" aria-label="Word for this photo" autocomplete="off" autocorrect="off" spellcheck="false"><small class="note"></small><input type="text" class="a" maxlength="40" placeholder="Say it like (optional)" aria-label="Say it like" autocomplete="off" autocorrect="off" spellcheck="false"><button>Remove</button></div>';
  const q=x=>row.querySelector(x),w=q('.w'),a=q('.a'),n=q('.note'),b=q('button');q('img').src=p.img;w.value=p.word;a.value=p.say;
@@ -270,7 +308,7 @@ $('#wslots').innerHTML='';$('#wtray').innerHTML='';
    const [m,md]=nearest(open.filter(x=>x.dataset.c===c),cx,cy);
    if(md>Math.max(sl*.8,44)){if(nearest(open,cx,cy)[1]<sl*.7)say('Try another spot');return false}
    m.dataset.f=1;m.textContent='';m.append(t);t.style.color='';ding();
-   if(--left)say(letterName(c));else{yay();$$('#wslots .ws').forEach(x=>x.classList.add('hop'));if(img)$('#pic').classList.add('hop');say(ls.map(letterName).join(', ')+'. '+spoken+'! '+(me?'That’s your name!':'You spelled '+spoken+'!'));nextBtn('spell')}
+   if(--left){sparkle(m);say(letterName(c))}else{yay();party();$$('#wslots .ws').forEach(x=>x.classList.add('hop'));if(img)$('#pic').classList.add('hop');say(ls.map(letterName).join(', ')+'. '+spoken+'! '+(me?'That’s your name!':'You spelled '+spoken+'!'));nextBtn('spell')}
    return true})});
  sizeWord();ask(me?'Spell your name!':'Spell '+w,me?`Let’s spell your name. ${spoken}.`:`Let’s spell ${spoken}.`)}
 new ResizeObserver(()=>current==='spell'&&sizeWord()).observe($('#spell .stage'));
@@ -289,7 +327,7 @@ function sort(){clearNext('sort');const byColor=sortRound++%2===1;const cs=shuff
    const [best,bd]=nearest($$('#slots .slot'),cx,cy);if(bd>=w*.8)return false;
    if(best.dataset.k!=p.i){say('Try another spot');return false}
    best.append(el);best.classList.add('hop');ding();
-   if(!--left){yay();say(praise()+(byColor?'All the colors match.':'All the shapes fit.'));nextBtn('sort')}else say(byColor?p.c:p.s);
+   if(--left)sparkle(best);else{yay();party();say(praise()+(byColor?'All the colors match.':'All the shapes fit.'));nextBtn('sort')}if(left)say(byColor?p.c:p.s);
    return true})});
  ask(byColor?'Match the colors':'Where does each shape go?')}
 
@@ -301,7 +339,7 @@ function count(){clearNext('count');let n,a;do n=1+rnd(5);while(n===lastN);do a=
  for(let i=0;i<6;i++){if(!spots.includes(i)){$('#field').append(document.createElement('span'));continue}
   const b=document.createElement('button');b.className='animal';b.setAttribute('aria-label',one);b.innerHTML=`<span>${e}</span>`;
   b.onclick=()=>{const s=b.firstChild;s.classList.remove('hop');void s.offsetWidth;s.classList.add('hop');if(b.dataset.n)return;b.dataset.n=++k;b.insertAdjacentHTML('beforeend',`<b>${k}</b>`);
-   if(k<n){ding();say(WORDS[k])}else{yay();const t=`${WORDS[n]} ${n===1?one:many}`;$('#count .ask').textContent=t[0].toUpperCase()+t.slice(1)+'!';prompt=t;say(`${WORDS[k]}! ${t}!`);nextBtn('count')}};
+   if(k<n){ding();sparkle(b);say(WORDS[k])}else{yay();party();const t=`${WORDS[n]} ${n===1?one:many}`;$('#count .ask').textContent=t[0].toUpperCase()+t.slice(1)+'!';prompt=t;say(`${WORDS[k]}! ${t}!`);nextBtn('count')}};
   $('#field').append(b)}
  ask('How many '+many+'?',`How many ${many}? Touch and count.`)}
 
@@ -320,7 +358,7 @@ function feel(){clearNext('feel');let t;do t=Object.keys(FEEL)[rnd(6)];while(t==
  const opts=shuffle([t,...shuffle(Object.keys(FEEL).filter(f=>f!==t)).slice(0,2)]);$('#faces').innerHTML='';
  opts.forEach(f=>{const b=document.createElement('button');b.className='face';b.setAttribute('aria-label',f);b.innerHTML=face(f);
   b.onclick=()=>{if(done){if(f===t)say(prompt);return}
-   if(f===t){done=true;yay();$$('.face').forEach(x=>x.classList.add(x===b?'big':'dim'));ask(FEEL[t][2],`Yes, ${t}. ${FEEL[t][2]}`);nextBtn('feel')}
+   if(f===t){done=true;yay();party();$$('.face').forEach(x=>x.classList.add(x===b?'big':'dim'));ask(FEEL[t][2],`Yes, ${t}. ${FEEL[t][2]}`);nextBtn('feel')}
    else{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');say(`That one is ${f}. Can you find ${t}?`)}};
   $('#faces').append(b)});
  ask(`Who looks ${t}?`)}
@@ -407,7 +445,7 @@ const plateArt=(d,b,p)=>FOOD[d].art(FOOD[d].base[b][1])+p.map(t=>`<g transform="
 function cookPaint(){$('#cook .show').innerHTML=`<svg viewBox="0 0 200 200">${plateArt(dish,plates[dish].b,plates[dish].p)}</svg><button class="yum" aria-label="Eat it">😋</button>`;$('#cook .yum').onclick=eat}
 function putOn(i,x,y){const P=plates[dish].p,F=FOOD[dish];if(P.length>=60)P.shift();const [a,b]=x==null?F.spot():F.fix(x,y);P.push({i,x:a,y:b,a:F.spin?rnd(360):0});if(!F.spin)P.sort((m,n)=>m.y-n.y);cookPaint();ding();say(F.tops[i][0])}
 function eat(){const P=plates[dish].p,F=FOOD[dish],c={};P.forEach(t=>c[t.i]=(c[t.i]||0)+1);const l=Object.entries(c).map(([i,n])=>F.tops[i][0]==='cheese'?'cheese':n+' '+F.tops[i][n>1?1:0]);
- const t='Yum! '+(l.length?(l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]):'Plain '+dish)+'!';plates[dish].p=[];cookPaint();yay();$('#cook .show svg').classList.add('hop');$('#cook .ask').textContent=l.length>3?'Yum!':t;say(t)}
+ const t='Yum! '+(l.length?(l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]):'Plain '+dish)+'!';if(P.length)party(true);plates[dish].p=[];cookPaint();yay();$('#cook .show svg').classList.add('hop');$('#cook .ask').textContent=l.length>3?'Yum!':t;say(t)}
 function cookCtl(){const F=FOOD[dish],T=$('#cook .tabs'),B=$('#cook .sauce'),I=$('#cook .top');T.innerHTML=B.innerHTML=I.innerHTML='';
  Object.keys(FOOD).forEach(d=>{const b=document.createElement('button');b.setAttribute('aria-label',d);b.classList.toggle('on',d===dish);b.innerHTML=`<svg viewBox="0 0 200 200">${plateArt(d,0,d==='pizza'?[{i:1,x:75,y:75,a:0},{i:1,x:130,y:90,a:0},{i:1,x:95,y:135,a:0}]:[{i:1,x:100,y:88,a:0}])}</svg>`;b.onclick=()=>{dish=d;cook()};T.append(b)});
  F.base.forEach(([n,c],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',n);b.classList.toggle('on',plates[dish].b===i);b.innerHTML=`<svg viewBox="0 0 40 40">${`<circle cx="20" cy="20" r="16" fill="${c}" stroke="#1f335033" stroke-width="2"/>`}</svg>`;b.onclick=()=>{plates[dish].b=i;cookPaint();cookCtl();ding();say(n)};B.append(b)});
@@ -439,33 +477,82 @@ const PAGES=[
  ['bunny',mir(E(76,42,14,38,'#fff',-8)+E(76,46,6,24,'#f7a1c4',-8))+E(100,164,42,34,'#c9a27e')+E(100,170,24,24,'#fff')+C(100,104,42,'#c9a27e')+mir(dot(84,98,6)+E(74,114,7,5,'#f7a1c4')+E(74,192,18,8,'#c9a27e'))+P('M94 110H106L100 118Z','#f7a1c4')+S('M100 118V124M88 126Q94 132 100 124 106 132 112 126')+P('M128 150L176 122Q184 132 174 140L134 164Z','#f0803c')+P('M172 124Q176 104 186 108 184 116 194 116 192 128 180 134Z','#3fa35b')],
  ['ice cream',P('M66 112H134L100 194Z','#e0a458')+S('M82 114L112 164M118 114L88 164M100 114L122 142M100 114L78 142')+C(74,92,28,'#f7a1c4')+C(126,92,28,'#a5dcc2')+C(100,58,31,'#fff3c4')+C(100,22,11,'#e5484d')+S('M102 12Q106 2 116 4')+[[90,50],[108,62],[94,70],[112,46]].map(([x,y],i)=>`<path d="M${x} ${y}l6 4" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`).join('')]];
 const pageSvg=(i,on)=>`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200">${PAGES[i][1].replace(/fill="@([^"]+)"/g,(m,c)=>`fill="${on?c:'#fff'}"`)}</svg>`;
-const rub=$('#rub'),rx=rub.getContext('2d'),BR=17;let pg=-1,colorIm=null,segs=[],todo=[],total=0,pageDone=false,rubPts=new Map();
-function rubInk(){const w=rub.width,c=document.createElement('canvas');c.width=c.height=w;c.getContext('2d').drawImage(colorIm,0,0,w,w);rx.strokeStyle=rx.createPattern(c,'no-repeat');rx.lineCap=rx.lineJoin='round';rx.lineWidth=BR*2*w/200}
+
+/* her own pictures: color is taken out here on the phone, nothing is sent anywhere */
+let pages=[];
+const pdb=new Promise((ok,no)=>{try{const q=indexedDB.open('kid-games-pages',1);q.onupgradeneeded=()=>q.result.createObjectStore('pages',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+const pgs=(mode,f)=>pdb.then(d=>new Promise((ok,no)=>{const t=d.transaction('pages',mode),q=f(t.objectStore('pages'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+pgs('readonly',o=>o.getAll()).then(a=>pages=a).catch(()=>{});
+const loadIm=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function blur(a,w,h,q){const t=new Float32Array(w*h),o=new Float32Array(w*h),n=2*q+1;
+ for(let y=0;y<h;y++){let v=0,i=y*w;for(let x=-q;x<=q;x++)v+=a[i+Math.max(0,Math.min(w-1,x))];for(let x=0;x<w;x++){t[i+x]=v/n;v+=a[i+Math.min(w-1,x+q+1)]-a[i+Math.max(0,x-q)]}}
+ for(let x=0;x<w;x++){let v=0;for(let y=-q;y<=q;y++)v+=t[Math.max(0,Math.min(h-1,y))*w+x];for(let y=0;y<h;y++){o[y*w+x]=v/n;v+=t[Math.min(h-1,y+q+1)*w+x]-t[Math.max(0,y-q)*w+x]}}return o}
+/* level 1 (few lines) to 5 (many): thin color edges, plus lines that are already drawn dark, minus specks */
+async function outline(src,level){const im=await loadIm(src),w=im.naturalWidth,h=im.naturalHeight,N=w*h,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ const D=x.getImageData(0,0,w,h),p=D.data,z=Math.max(w,h)/900,ch=[0,1,2].map(k=>{const a=new Float32Array(N);for(let i=0;i<N;i++)a[i]=p[i*4+k];return a}),L=new Float32Array(N);for(let i=0;i<N;i++)L[i]=.3*ch[0][i]+.59*ch[1][i]+.11*ch[2][i];
+ const q=[4,3,2,2,1][level-1],sm=ch.map(a=>blur(blur(a,w,h,q),w,h,q)),M=new Float32Array(N),dir=new Uint8Array(N);
+ for(let y=1;y<h-1;y++)for(let i=y*w+1;i<y*w+w-1;i++){let m=0,gx=0,gy=0;for(const a of sm){const u=a[i-w+1]+2*a[i+1]+a[i+w+1]-a[i-w-1]-2*a[i-1]-a[i+w-1],v=a[i+w-1]+2*a[i+w]+a[i+w+1]-a[i-w-1]-2*a[i-w]-a[i-w+1],g=Math.hypot(u,v);if(g>m){m=g;gx=u;gy=v}}M[i]=m*(2*q+1)/5;
+   const t=Math.abs(gy)/(Math.abs(gx)+1e-6);dir[i]=t<.414?0:t>2.414?1:(gx*gy>0?2:3)}
+ const off=[1,w,w+1,w-1],E=new Float32Array(N),hist=new Uint32Array(1024);let cnt=0;
+ for(let y=2;y<h-2;y++)for(let i=y*w+2;i<y*w+w-2;i++){const d=off[dir[i]],m=M[i];if(m>10&&m>=M[i-d]&&m>M[i+d]){E[i]=m;hist[Math.min(1023,m|0)]++;cnt++}}
+ let want=N*[.004,.007,.012,.02,.034][level-1]/z,hi=1023;for(let n=0;hi>0&&n<want;hi--)n+=hist[hi];hi=Math.max(hi,[60,46,34,24,16][level-1]);const lo=hi*.4;
+ const near=blur(L,w,h,1),far=blur(L,w,h,Math.round(11*z)),ink=new Uint8Array(N),seen=new Uint8Array(N),dark=[62,54,46,38,30][level-1];
+ for(let i=0;i<N;i++)if(E[i]>=lo)ink[i]=1;
+ const dk=new Uint8Array(N);for(let i=0;i<N;i++)if(near[i]<95&&far[i]-near[i]>dark)dk[i]=1;
+ const keep=new Uint8Array(N),stack=new Int32Array(N),min=[70,50,34,22,14][level-1]*z;
+ const grow=(map,ok)=>{seen.fill(0);for(let s0=0;s0<N;s0++){if(!map[s0]||seen[s0])continue;let n=0,e=0,strong=false;stack[e++]=s0;seen[s0]=1;while(n<e){const i=stack[n++],X=i%w;if(E[i]>=hi)strong=true;for(let dy=-w;dy<=w;dy+=w)for(let dx=-1;dx<=1;dx++){const j=i+dy+dx;if(j<0||j>=N||Math.abs(j%w-X)>1||!map[j]||seen[j])continue;seen[j]=1;stack[e++]=j}}if(ok(e,strong))for(let k=0;k<e;k++)keep[stack[k]]=1}};
+ grow(ink,(n,st)=>st&&n>=min);grow(dk,n=>n>=min*1.5);
+ const f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=keep[i];const soft=blur(blur(f,w,h,Math.max(1,Math.round(1.6*z))),w,h,1);
+ for(let i=0;i<N;i++){p[i*4]=31;p[i*4+1]=51;p[i*4+2]=80;p[i*4+3]=Math.min(255,Math.max(0,(soft[i]-.08)*1500))}
+ x.putImageData(D,0,0);return c.toDataURL('image/png')}
+const cmsg=t=>$('#cmsg').textContent=t;
+function pageRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<div class="two"><img class="l" alt="Outline she will color"><img class="o" alt="Your picture"></div><div><input type="text" class="w" maxlength="24" placeholder="Name (optional)" aria-label="Name for this picture" autocomplete="off" autocorrect="off" spellcheck="false"><input type="range" min="1" max="5" step="1" aria-label="How many lines"><small class="ends"><span>Fewer lines</span><span>More lines</span></small><button>Remove</button></div>';
+ const q=x=>row.querySelector(x),w=q('.w'),g=q('input[type=range]'),b=q('button');q('.l').src=p.line;q('.o').src=p.img;w.value=p.name;g.value=p.level;
+ const save=()=>pgs('readwrite',o=>o.put(p)).catch(()=>cmsg('That change couldn’t be saved.'));
+ w.oninput=()=>{p.name=w.value;save()};
+ g.onchange=async()=>{const v=p.level=+g.value;row.style.opacity=.5;const l=await outline(p.img,v).catch(()=>null);if(p.level!==v)return;row.style.opacity='';if(l){q('.l').src=p.line=l;save()}};
+ b.onclick=()=>{if(b.dataset.sure)pgs('readwrite',o=>o.delete(p.id)).then(()=>{pages=pages.filter(x=>x!==p);pageBag=[];row.remove()}).catch(()=>cmsg('That picture couldn’t be removed.'));
+  else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},3000)}};
+ return row}
+function drawPages(){$('#clist').innerHTML='';pages.forEach(p=>$('#clist').append(pageRow(p)))}
+$('#cpick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let bad=0,full=0;
+ for(const [i,f] of fs.entries()){cmsg(`Making outlines… ${i+1} of ${fs.length}`);await new Promise(q=>setTimeout(q,30));let p;
+  try{const img=await shrink(f,900);p={img,line:await outline(img,3),level:3,name:''}}catch{bad++;continue}
+  try{p.id=await pgs('readwrite',o=>o.add(p));pages.push(p);pageBag=[];$('#clist').append(pageRow(p))}catch{full++}}
+ cmsg(full?'Some pictures couldn’t be saved on this phone.':bad?'Some pictures couldn’t be opened.':'')};
+$('#mine').onchange=e=>{store.set('mine',e.target.checked?'1':'0');pageBag=[]};
+
+const rub=$('#rub'),rx=rub.getContext('2d'),BR=17;let pg=null,ph=200,colorIm=null,segs=[],todo=[],total=0,pageDone=false,rubPts=new Map(),pageBag=[];
+const pageName=p=>p.img?p.name.trim()||'your picture':'the '+PAGES[p.i][0];
+function rubInk(){const w=rub.width,h=rub.height,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(colorIm,0,0,w,h);rx.strokeStyle=rx.createPattern(c,'no-repeat');rx.lineCap=rx.lineJoin='round';rx.lineWidth=BR*2*w/200}
 function rubSeg([a,b,c,d]){const k=rub.width/200;rx.beginPath();rx.moveTo(a*k,b*k);rx.lineTo(c*k+.01,d*k);rx.stroke()}
-function rubFit(){const st=$('#cstage'),z=Math.floor(Math.min(st.clientWidth,st.clientHeight-8));if(z<50||!colorIm)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(z*d);
- for(const e of[rub,$('#page')]){e.style.width=e.style.height=z+'px';e.style.left=(st.clientWidth-z)/2+'px';e.style.top=(st.clientHeight-z)/2+'px'}
- if(rub.width!==w||rub.height!==w)rub.width=rub.height=w;rx.clearRect(0,0,w,w);if(pageDone)rx.drawImage(colorIm,0,0,w,w);else{rubInk();segs.forEach(rubSeg)}}
-async function loadPage(i){pg=i;colorIm=null;segs=[];pageDone=false;rubPts.clear();clearNext('color');rx.clearRect(0,0,rub.width,rub.height);$('#page').innerHTML=pageSvg(i,false);
- const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(pageSvg(i,true));await new Promise((ok,no)=>{im.onload=ok;im.onerror=no});if(pg!==i)return;colorIm=im;
- const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,40,40);const px=x.getImageData(0,0,40,40).data;todo=[];
- for(let n=0;n<1600;n++)if(px[n*4+3]>200)todo.push([(n%40)*5+2.5,(n/40|0)*5+2.5]);total=todo.length;rubFit()}
+function rubFit(){const st=$('#cstage'),k=Math.min(st.clientWidth/200,(st.clientHeight-8)/ph),zw=Math.floor(200*k),zh=Math.floor(ph*k);if(zw<30||!colorIm)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(zw*d),h=Math.round(zh*d);
+ for(const e of[rub,$('#page')]){e.style.width=zw+'px';e.style.height=zh+'px';e.style.left=(st.clientWidth-zw)/2+'px';e.style.top=(st.clientHeight-zh)/2+'px'}
+ if(rub.width!==w||rub.height!==h){rub.width=w;rub.height=h}rx.clearRect(0,0,w,h);if(pageDone)rx.drawImage(colorIm,0,0,w,h);else{rubInk();segs.forEach(rubSeg)}}
+async function loadPage(p){pg=p;colorIm=null;segs=[];pageDone=false;rubPts.clear();clearNext('color');rx.clearRect(0,0,rub.width,rub.height);$('#page').innerHTML='';
+ const im=await loadIm(p.img||'data:image/svg+xml,'+encodeURIComponent(pageSvg(p.i,true)));if(pg!==p)return;
+ if(p.img){const l=new Image();l.src=p.line;l.alt='';l.draggable=false;l.style.cssText='width:100%;height:100%;display:block';$('#page').append(l)}else $('#page').innerHTML=pageSvg(p.i,false);
+ ph=p.img?200*im.naturalHeight/im.naturalWidth:200;colorIm=im;const R=Math.max(1,Math.round(ph/5)),c=document.createElement('canvas');c.width=40;c.height=R;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,40,R);const d=x.getImageData(0,0,40,R).data,all=[];todo=[];
+ for(let n=0;n<40*R;n++){const o=n*4,at=[(n%40)*5+2.5,(n/40|0)*5+2.5];if(d[o+3]>200){all.push(at);if(!p.img||Math.min(d[o],d[o+1],d[o+2])<240)todo.push(at)}}if(todo.length<40)todo=all;total=todo.length;rubFit()}
 function rubTo(a,b){if(!colorIm||pageDone)return;const sg=[...a,...b];segs.push(sg);rubSeg(sg);const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;
  todo=todo.filter(([x,y])=>{const t=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)>BR});
- if(todo.length<total*.1){pageDone=true;rx.drawImage(colorIm,0,0,rub.width,rub.height);yay();const n=PAGES[pg][0];$('#page').classList.remove('hop');$('#color .ask').textContent=`You colored the ${n}!`;say(`You colored the ${n}!`);nextBtn('color')}}
-const rubAt=e=>{const q=rub.getBoundingClientRect();return[(e.clientX-q.left)*200/q.width,(e.clientY-q.top)*200/q.height]};
-rub.onpointerdown=e=>{const p=rubAt(e);try{rub.setPointerCapture(e.pointerId)}catch{}rubPts.set(e.pointerId,p);rubTo(p,p)};
-rub.onpointermove=e=>{const a=rubPts.get(e.pointerId);if(!a)return;const p=rubAt(e);rubTo(a,p);rubPts.set(e.pointerId,p)};
-rub.onpointerup=rub.onpointercancel=e=>rubPts.delete(e.pointerId);
+ if(todo.length<total*(pg.img?.2:.1)){pageDone=true;rx.drawImage(colorIm,0,0,rub.width,rub.height);yay();party();const t=`You colored ${pageName(pg)}!`;$('#color .ask').textContent=t;say(t);nextBtn('color')}}
+const rubAt=e=>{const q=rub.getBoundingClientRect();return[(e.clientX-q.left)*200/q.width,(e.clientY-q.top)*ph/q.height]};
+const cst=$('#cstage');
+cst.onpointerdown=e=>{if(e.target.closest('button'))return;const p=rubAt(e);try{cst.setPointerCapture(e.pointerId)}catch{}rubPts.set(e.pointerId,p);rubTo(p,p)};
+cst.onpointermove=e=>{const a=rubPts.get(e.pointerId);if(!a)return;const p=rubAt(e);rubTo(a,p);rubPts.set(e.pointerId,p)};
+cst.onpointerup=cst.onpointercancel=e=>rubPts.delete(e.pointerId);
 new ResizeObserver(()=>current==='color'&&rubFit()).observe($('#cstage'));
-let pageBag=[];
-function color(){if(!pageBag.length){pageBag=shuffle(PAGES.map((_,i)=>i));if(pageBag[pageBag.length-1]===pg)pageBag.reverse()}const i=pageBag.pop();ask('Rub to color the '+PAGES[i][0]);loadPage(i).catch(()=>{})}
+const OURS=PAGES.map((_,i)=>({i}));
+function openPage(p){ask('Rub to color '+pageName(p));loadPage(p).catch(()=>{if(pg===p)nextBtn('color')})}
+function color(){if(!pageBag.length){const only=store.get('mine','0')==='1'&&pages.length;pageBag=[...(only?[]:shuffle(OURS)),...shuffle(pages)];const e=pageBag.length-1;if(e>0&&pageBag[e]===pg)[pageBag[e],pageBag[0]]=[pageBag[0],pageBag[e]]}openPage(pageBag.pop())}
 $('#colorpane').innerHTML=pageSvg(3,true);
-startOver.color=()=>{ask('Rub to color the '+PAGES[pg][0]);loadPage(pg).catch(()=>{});tone([659,523])};
+startOver.color=()=>{stopParty();if(pg)openPage(pg);tone([659,523])};
 const games={color,sort,spell,count,feel,dress:()=>dressM.open(),silly:()=>sillyM.open(),cook,draw};
 
 /* grown-ups: press and hold */
 let hold;const g=$('#grown');
-g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');drawList();pmsg('');$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
+g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');drawList();pmsg('');drawPages();cmsg('');$('#mine').checked=store.get('mine','0')==='1';$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
 g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(hold);g.textContent='Grown-ups: hold'};
 $('#name').oninput=e=>store.set('name',e.target.value);
 $('#sayas').oninput=e=>store.set('sayas',e.target.value);
