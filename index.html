@@ -18,10 +18,11 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .screen{position:fixed;inset:0;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
 /* home: a cabin wall with four windows */
 #home{gap:10px}
-#windows{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+#windows{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:10px 12px}
+.win:last-child{grid-column:1/-1}
 .win{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;min-width:0;font-weight:700;font-size:20px;transition:transform .12s}
 .win:active{transform:scale(.96)}
-.pane{flex:1;min-height:0;width:100%;max-width:220px;border-radius:42%/32%;background:var(--sky);border:12px solid var(--rim);box-shadow:0 0 0 2px var(--seam);overflow:hidden}
+.pane{flex:1;min-height:0;width:100%;max-width:170px;border-radius:42%/32%;background:var(--sky);border:12px solid var(--rim);box-shadow:0 0 0 2px var(--seam);overflow:hidden}
 .pane svg{width:100%;height:100%;display:block}
 #foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 #status{font-size:15px;font-weight:600;line-height:1.25}
@@ -49,6 +50,17 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .cell{width:min(27vw,30vh);height:min(27vw,30vh)}
 .bucket{border-radius:14px 14px 34px 34px;border:6px solid rgba(31,51,80,.18)}
 .bucket .piece{transform:scale(.66)}
+/* spell */
+#pic{height:22%;display:grid;place-items:center;font-size:min(20vw,15vh);line-height:1}
+#wslots{display:flex;justify-content:center;gap:6px;padding:6px 0}
+.ws,.gap{width:var(--s);height:calc(var(--s)*1.15);font-size:calc(var(--s)*.68);font-weight:800;line-height:1;display:grid;place-items:center;position:relative;flex:none}
+.ws{border-radius:18%;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 3px rgba(31,51,80,.2);color:rgba(31,51,80,.3)}
+.gap{width:calc(var(--s)*.4)}
+#wtray{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px;padding-bottom:88px}
+.hole{width:var(--t);height:var(--t)}
+.tile{width:var(--t);height:var(--t);border-radius:18%;background:#fff;box-shadow:0 3px 0 rgba(31,51,80,.25);font-size:calc(var(--t)*.64);font-weight:800;line-height:1;display:grid;place-items:center;position:relative;touch-action:none;transition:transform .25s;z-index:2}
+.tile.drag{transition:none;z-index:4}
+.ws .tile{position:absolute;inset:0;width:100%;height:100%;font-size:inherit;color:#fff;background:var(--green);box-shadow:none}
 /* count */
 #field{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);padding-bottom:92px}
 .animal{position:relative;font-size:min(24vw,17vh);line-height:1;display:grid;place-items:center}
@@ -68,13 +80,17 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #panel{background:#fff;overflow:auto;touch-action:pan-y;gap:18px;font-size:17px;line-height:1.45;z-index:10}
 #panel *{touch-action:pan-y}
 #panel h1{font-size:26px}
-#panel input[type=text]{font:inherit;width:100%;padding:12px;border:2px solid var(--seam);border-radius:12px;-webkit-user-select:text;user-select:text;color:inherit;background:#fff}
+#panel>*{flex:none}
+#panel textarea{resize:none;height:132px}
+#panel small{font-size:14px;font-weight:400;display:block}
+#panel input[type=text],#panel textarea{font:inherit;width:100%;padding:12px;border:2px solid var(--seam);border-radius:12px;-webkit-user-select:text;user-select:text;color:inherit;background:#fff}
 #panel label{font-weight:600;display:block}
 #panel .sw{display:flex;align-items:center;gap:12px}
 #panel .sw input{width:26px;height:26px}
 #done{background:var(--ink);color:#fff;font-weight:700;padding:16px;border-radius:16px}
 @media (orientation:landscape){
- #windows{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+ #pic{height:24%;font-size:18vh}#wtray{padding:0 92px}
+ #windows{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr}.win:last-child{grid-column:auto}
  .bar{min-height:52px}.round{width:52px;height:52px}
  #field{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:0 92px 0 0}
  .animal{font-size:min(16vw,26vh)}
@@ -88,6 +104,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 <main id="home" class="screen">
   <div id="windows">
     <button class="win" data-go="sort"><span class="pane" style="background:#ffd9a8"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#ffd9a8"/><circle cx="33" cy="45" r="18" fill="#e5484d"/><rect x="50" y="60" width="32" height="32" rx="4" fill="#2f7fd8"/><path d="M66 22l15 27H51z" fill="#3fa35b"/></svg></span>Shapes</button>
+    <button class="win" data-go="spell"><span class="pane" style="background:#ffc9c2"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><g font-weight="800" font-size="30" text-anchor="middle" fill="#1f3350"><rect x="29" y="18" width="42" height="42" rx="10" fill="#fff"/><text x="50" y="50">A</text><rect x="8" y="64" width="42" height="42" rx="10" fill="#fff"/><text x="29" y="95">b</text><rect x="53" y="64" width="42" height="42" rx="10" fill="#fff"/><text x="74" y="95">c</text></g></svg></span>Spelling</button>
     <button class="win" data-go="count"><span class="pane" style="background:#a9dcb4"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#a9dcb4"/><text x="50" y="52" font-size="36" text-anchor="middle">🐥</text><text x="31" y="93" font-size="36" text-anchor="middle">🐥</text><text x="69" y="93" font-size="36" text-anchor="middle">🐥</text></svg></span>Counting</button>
     <button class="win" data-go="feel"><span class="pane" id="feelpane"></span>Feelings</button>
     <button class="win" data-go="draw"><span class="pane" style="background:#fff"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#fff"/><path d="M20 78c10-46 24-46 26-16s16 28 34-18" fill="none" stroke="#8a5cc9" stroke-width="9" stroke-linecap="round"/><path d="M26 95h48" stroke="#f0803c" stroke-width="9" stroke-linecap="round"/></svg></span>Drawing</button>
@@ -96,6 +113,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 </main>
 
 <section id="sort" class="screen game" style="--bg:#ffe3bf" hidden><div class="bar"></div><div class="stage"><div class="row" id="slots"></div><div class="row" id="tray"></div></div></section>
+<section id="spell" class="screen game" style="--bg:#ffdcd7" hidden><div class="bar"></div><div class="stage"><div id="pic"></div><div id="wslots"></div><div id="wtray"></div></div></section>
 <section id="count" class="screen game" style="--bg:#c4e8cb" hidden><div class="bar"></div><div class="stage"><div id="field"></div></div></section>
 <section id="feel" class="screen game" style="--bg:#c5e4f5" hidden><div class="bar"></div><div class="stage"><div id="faces"></div></div></section>
 <section id="draw" class="screen game" style="--bg:#d9cdf0" hidden><div class="bar"></div><div id="paper"><canvas></canvas></div><div id="crayons"></div></section>
@@ -104,10 +122,14 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
   <h1>For grown-ups</h1>
   <p id="pstatus"></p>
   <label>Her name (optional, stays on this phone)<input id="name" type="text" maxlength="20" autocomplete="off"></label>
+  <label>Say it like (only if the voice gets her name wrong)<input id="sayas" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+  <label>Words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Her name comes first, then every third word.</small></label>
+  <label class="sw"><input id="hint" type="checkbox">Show faint letters to match</label>
   <label class="sw"><input id="voice" type="checkbox">Voice and sounds</label>
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
+  <small>Version 2</small>
 </section>
 
 <script>
@@ -130,7 +152,8 @@ function hush(){clearTimeout(sayT);if('speechSynthesis' in window)speechSynthesi
 function tone(notes){if(!voiceOn)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();
  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}catch{}}
 const ding=()=>tone([523,659]), yay=()=>tone([523,659,784]);
-const nm=()=>{const n=store.get('name','').trim();return n&&rnd(2)?', '+n:''};
+const spokenName=()=>store.get('sayas','').trim()||store.get('name','').trim();
+const nm=()=>{const n=spokenName();return n&&rnd(2)?', '+n:''};
 const praise=()=>['You did it','Nice work','That’s it'][rnd(3)]+nm()+'! ';
 
 /* navigation */
@@ -139,10 +162,46 @@ $$('.game').forEach(g=>{const b=g.querySelector('.bar');b.innerHTML=`<button cla
  b.querySelector('.h').onclick=()=>show(null);
  b.querySelector('.r').onclick=()=>g.id==='draw'?wipe():say(prompt)});
 function ask(t,spoken){prompt=spoken||t;$('#'+current+' .ask').textContent=t;say(prompt)}
-function show(id){hush();current=id;$$('.game').forEach(g=>g.hidden=g.id!==id);$('#home').hidden=!!id;if(id)games[id]()}
+function show(id){hush();current=id;$$('.game').forEach(g=>g.hidden=g.id!==id);$('#home').hidden=!!id;if(id==='spell')spellRound=0;if(id)games[id]()}
 $$('.win').forEach(b=>b.onclick=()=>{ding();show(b.dataset.go)});
 function nextBtn(id){const s=$('#'+id+' .stage'),b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next');b.innerHTML=ICON.next;b.onclick=()=>{b.remove();games[id]()};s.append(b)}
 const clearNext=id=>$('#'+id+' .next')?.remove();
+
+/* dragging: drop() returns true when the piece stays put */
+function nearest(els,cx,cy){let best,bd=1e9;els.forEach(s=>{const q=s.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-cx,q.top+q.height/2-cy);if(d<bd){bd=d;best=s}});return[best,bd]}
+function drag(el,lift,drop){let id=null,x,y,locked=false;
+ el.onpointerdown=e=>{if(locked||id!==null)return;id=e.pointerId;x=e.clientX;y=e.clientY;try{el.setPointerCapture(id)}catch{}el.classList.add('drag');lift()};
+ el.onpointermove=e=>{if(e.pointerId===id)el.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`};
+ el.onpointercancel=e=>{if(e.pointerId===id){id=null;el.classList.remove('drag');el.style.transform=''}};
+ el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;const r=el.getBoundingClientRect();el.classList.remove('drag');el.style.transform='';locked=drop(r.left+r.width/2,r.top+r.height/2,r.width)}}
+
+/* spelling */
+const DEFAULT_WORDS='cat\ndog\nsun\nmom\ndad\nbus\npig\nstar';
+const PICS={cat:'🐱',dog:'🐶',sun:'☀️',mom:'👩',mommy:'👩',mama:'👩',dad:'👨',daddy:'👨',dada:'👨',bus:'🚌',pig:'🐷',star:'⭐',car:'🚗',cow:'🐮',bee:'🐝',fox:'🦊',egg:'🥚',hat:'🎩',bed:'🛏️',cup:'🥤',ball:'⚽',fish:'🐠',frog:'🐸',duck:'🦆',bear:'🐻',moon:'🌙',tree:'🌳',cake:'🎂',book:'📖',baby:'👶',bird:'🐦',lion:'🦁',boat:'⛵',milk:'🥛',plane:'✈️',train:'🚂',truck:'🚚',apple:'🍎',bunny:'🐰',puppy:'🐶',kitty:'🐱',horse:'🐴',heart:'❤️',house:'🏠',grandma:'👵',nana:'👵',grandpa:'👴',papa:'👴',love:'❤️',banana:'🍌',cookie:'🍪',pizza:'🍕',flower:'🌸',rainbow:'🌈',unicorn:'🦄',butterfly:'🦋'};
+const ABC={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};
+const isL=c=>/\p{L}/u.test(c), letterName=c=>ABC[c.normalize('NFD')[0].toLowerCase()]||c;
+const tidy=w=>[...w.normalize('NFC').replace(/’/g,"'").replace(/[^\p{L}' -]/gu,'').trim().replace(/\s+/g,' ')], fits=w=>{const n=w.filter(isL).length;return n>0&&n<=10};
+const wordList=()=>store.get('words',DEFAULT_WORDS).split(/[\n,]/).map(tidy).filter(fits).map(w=>w.join(''));
+let spellRound=0,bag=[],lastW='';
+function nextWord(){let name=tidy(store.get('name',''));if(!fits(name))name=tidy(name.join('').split(/[ -]/)[0]);let l=wordList();if(fits(name)&&(spellRound++%3===0||!l.length))return{w:name.join(''),me:true};
+ if(!l.length)l=DEFAULT_WORDS.split('\n');bag=bag.filter(w=>l.includes(w));
+ if(!bag.length){bag=shuffle(l);if(bag.length>1&&bag.at(-1)===lastW)bag.reverse()}
+ return{w:lastW=bag.pop()}}
+function sizeWord(){const st=$('#spell .stage'),W=st.clientWidth,H=st.clientHeight,n=$$('#wslots .ws').length,g=$$('#wslots .gap').length;if(!W||!n)return;
+ const sl=Math.min(84,H*.2,(W-6*(n+g-1))/(n+g*.4));st.style.setProperty('--s',sl+'px');st.style.setProperty('--t',Math.min(Math.max(sl,54),H*.19,84)+'px')}
+function spell(){clearNext('spell');const {w,me}=nextWord(),cs=[...w],ls=cs.filter(isL),hint=store.get('hint','1')==='1',spoken=me?spokenName():w;let left=ls.length;
+ $('#pic').textContent=me?'💛':PICS[w.toLowerCase()]||'';$('#wslots').innerHTML='';$('#wtray').innerHTML='';
+ cs.forEach(c=>{const d=document.createElement('div');if(isL(c)){d.className='ws';d.dataset.c=c;d.textContent=hint?c:''}else{d.className='gap';d.textContent=c}$('#wslots').append(d)});
+ let mix=shuffle(ls);for(let i=0;i<9&&mix.join('')===ls.join('');i++)mix=shuffle(ls);
+ mix.forEach((c,i)=>{const h=document.createElement('div'),t=document.createElement('div');h.className='hole';t.className='tile';t.textContent=c;t.style.color=Object.values(COLORS)[[0,2,3,4][i%4]];h.append(t);$('#wtray').append(h);
+  drag(t,()=>say(letterName(c)),(cx,cy)=>{const open=$$('#wslots .ws').filter(x=>!x.dataset.f),sl=open[0].offsetWidth;
+   const [m,md]=nearest(open.filter(x=>x.dataset.c===c),cx,cy);
+   if(md>Math.max(sl*.8,44)){if(nearest(open,cx,cy)[1]<sl*.7)say('Try another spot');return false}
+   m.dataset.f=1;m.textContent='';m.append(t);t.style.color='';ding();
+   if(--left)say(letterName(c));else{yay();$$('#wslots .ws').forEach(x=>x.classList.add('hop'));say(ls.map(letterName).join(', ')+'. '+spoken+'! '+(me?'That’s your name!':'You spelled '+spoken+'!'));nextBtn('spell')}
+   return true})});
+ sizeWord();ask(me?'Spell your name!':'Spell '+w,me?`Let’s spell your name. ${spoken}.`:`Let’s spell ${spoken}.`)}
+new ResizeObserver(()=>current==='spell'&&sizeWord()).observe($('#spell .stage'));
 
 /* shapes */
 const COLORS={red:'#e5484d',yellow:'#f6b91a',blue:'#2f7fd8',green:'#3fa35b',purple:'#8a5cc9',orange:'#f0803c'};
@@ -154,16 +213,12 @@ function sort(){clearNext('sort');const byColor=sortRound++%2===1;const cs=shuff
  $('#slots').innerHTML=items.map(p=>byColor?`<div class="slot bucket" data-k="${p.i}" style="background:${COLORS[p.c]}55;border-color:${COLORS[p.c]}"></div>`:`<div class="slot" data-k="${p.i}">${svg(p.s,'rgba(31,51,80,.22)')}</div>`).join('');
  $('#tray').innerHTML='';let left=3;
  shuffle(items).forEach(p=>{const cell=document.createElement('div');cell.className='cell';const el=document.createElement('div');el.className='piece';el.dataset.k=p.i;el.innerHTML=svg(p.s,COLORS[p.c]);cell.append(el);$('#tray').append(cell);
-  let id=null,x,y,locked=false;
-  el.onpointerdown=e=>{if(locked||id!==null)return;id=e.pointerId;x=e.clientX;y=e.clientY;try{el.setPointerCapture(id)}catch{}el.classList.add('drag');say(p.c+' '+p.s)};
-  el.onpointermove=e=>{if(e.pointerId===id)el.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`};
-  el.onpointercancel=e=>{if(e.pointerId===id){id=null;el.classList.remove('drag');el.style.transform=''}};
-  el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-   let best,bd=1e9;$$('#slots .slot').forEach(s=>{const q=s.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-cx,q.top+q.height/2-cy);if(d<bd){bd=d;best=s}});
-   el.classList.remove('drag');el.style.transform='';
-   if(bd<r.width*.8){if(best.dataset.k==p.i){locked=true;best.append(el);best.classList.add('hop');ding();
-     if(!--left){yay();say(praise()+(byColor?'All the colors match.':'All the shapes fit.'));nextBtn('sort')}else say(byColor?p.c:p.s)}
-    else say('Try another spot')}}});
+  drag(el,()=>say(p.c+' '+p.s),(cx,cy,w)=>{
+   const [best,bd]=nearest($$('#slots .slot'),cx,cy);if(bd>=w*.8)return false;
+   if(best.dataset.k!=p.i){say('Try another spot');return false}
+   best.append(el);best.classList.add('hop');ding();
+   if(!--left){yay();say(praise()+(byColor?'All the colors match.':'All the shapes fit.'));nextBtn('sort')}else say(byColor?p.c:p.s);
+   return true})});
  ask(byColor?'Match the colors':'Where does each shape go?')}
 
 /* counting */
@@ -213,15 +268,18 @@ cv.onpointerup=cv.onpointercancel=cv.onpointerleave=e=>pts.delete(e.pointerId);
 function wipe(){cx.clearRect(0,0,cv.width,cv.height);tone([659,523])}
 function draw(){requestAnimationFrame(fit);ask('Draw anything you like')}
 new ResizeObserver(()=>current==='draw'&&fit()).observe($('#paper'));
-const games={sort,count,feel,draw};
+const games={sort,spell,count,feel,draw};
 
 /* grown-ups: press and hold */
 let hold;const g=$('#grown');
-g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
+g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
 g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(hold);g.textContent='Grown-ups: hold'};
 $('#name').oninput=e=>store.set('name',e.target.value);
+$('#sayas').oninput=e=>store.set('sayas',e.target.value);
+$('#words').oninput=e=>store.set('words',e.target.value);
+$('#hint').onchange=e=>store.set('hint',e.target.checked?'1':'0');
 $('#voice').onchange=e=>{voiceOn=e.target.checked;store.set('voice',voiceOn?'1':'0');if(!voiceOn)hush()};
-$('#done').onclick=()=>{$('#name').blur();$('#panel').hidden=true;scrollTo(0,0)};
+$('#done').onclick=()=>{document.activeElement?.blur();$('#panel').hidden=true;scrollTo(0,0)};
 ['gesturestart','dblclick','contextmenu'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('visibilitychange',()=>document.hidden&&hush());
 
@@ -230,6 +288,7 @@ const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.p
 function status(t,ok){$('#status').textContent=$('#pstatus').textContent=t;$('#status').classList.toggle('ok',!!ok)}
 (async()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(!('serviceWorker' in navigator)){status('Can’t save offline in this browser. Use Safari.');return}
+ if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!current&&$('#panel').hidden)location.reload()},{once:true});
  try{navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker.register('sw.js').catch(()=>{});
   const slow=setTimeout(()=>status('Not saved yet. Connect to Wi-Fi and reopen.'),20000);
   await navigator.serviceWorker.ready;
