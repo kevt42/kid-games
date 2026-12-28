@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Plane Games</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plane Games">
+<meta name="theme-color" content="#e9eef3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--wall:#e9eef3;--rim:#fff;--seam:#c9d3dd;--ink:#1f3350;--sky:#8fd0ee;--red:#e5484d;--yellow:#f6b91a;--blue:#2f7fd8;--green:#3fa35b;--purple:#8a5cc9;--orange:#f0803c}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--wall);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
+/* home: a cabin wall with four windows */
+#home{gap:10px}
+#windows{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+.win{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;min-width:0;font-weight:700;font-size:20px;transition:transform .12s}
+.win:active{transform:scale(.96)}
+.pane{flex:1;min-height:0;width:100%;max-width:220px;border-radius:42%/32%;background:var(--sky);border:12px solid var(--rim);box-shadow:0 0 0 2px var(--seam);overflow:hidden}
+.pane svg{width:100%;height:100%;display:block}
+#foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#status{font-size:15px;font-weight:600;line-height:1.25}
+#status.ok{color:#1f7a3d}
+#grown{font-size:15px;font-weight:600;padding:12px 14px;border-radius:14px;background:#fff;white-space:nowrap}
+/* games */
+.game{background:var(--bg)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px}
+.round{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.round svg{width:32px;height:32px}
+.ask{flex:1;text-align:center;font-weight:700;font-size:clamp(18px,5vw,26px);line-height:1.2;text-wrap:balance}
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.next{position:absolute;right:0;bottom:0;width:84px;height:84px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;z-index:5;animation:pop .35s}
+.next svg{width:44px;height:44px}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.12)}}
+@keyframes hop{40%{transform:translateY(-16%)}}
+.hop{animation:hop .4s}
+/* sort */
+.row{flex:1;display:flex;align-items:center;justify-content:space-evenly}
+.slot,.piece{width:min(27vw,30vh);height:min(27vw,30vh);position:relative}
+.slot svg,.piece svg{width:100%;height:100%;display:block}
+.piece{touch-action:none;transition:transform .25s;z-index:2}
+.piece.drag{transition:none;z-index:4}
+.slot .piece{position:absolute;inset:0;width:100%;height:100%}
+.cell{width:min(27vw,30vh);height:min(27vw,30vh)}
+.bucket{border-radius:14px 14px 34px 34px;border:6px solid rgba(31,51,80,.18)}
+.bucket .piece{transform:scale(.66)}
+/* count */
+#field{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);padding-bottom:92px}
+.animal{position:relative;font-size:min(24vw,17vh);line-height:1;display:grid;place-items:center}
+.animal b{position:absolute;right:12%;bottom:6%;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:26px;display:grid;place-items:center;animation:pop .3s}
+/* feelings */
+#faces{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:4vmin}
+.face{width:min(42vw,27vh);height:min(42vw,27vh);transition:opacity .3s,transform .3s}
+.face svg{width:100%;height:100%}
+.dim{opacity:.18}.big{transform:scale(1.1)}
+/* draw */
+#paper{flex:1;min-height:0;background:#fff;border-radius:22px;overflow:hidden;margin:10px 0;touch-action:none}
+#paper canvas{width:100%;height:100%;display:block;touch-action:none}
+#crayons{display:flex;justify-content:space-between;gap:6px}
+.cr{flex:1;max-width:84px;height:62px;border-radius:18px 18px 8px 8px;transform:translateY(12px);transition:transform .15s}
+.cr.on{transform:none;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--ink)}
+/* grown-ups */
+#panel{background:#fff;overflow:auto;touch-action:pan-y;gap:18px;font-size:17px;line-height:1.45;z-index:10}
+#panel *{touch-action:pan-y}
+#panel h1{font-size:26px}
+#panel input[type=text]{font:inherit;width:100%;padding:12px;border:2px solid var(--seam);border-radius:12px;-webkit-user-select:text;user-select:text;color:inherit;background:#fff}
+#panel label{font-weight:600;display:block}
+#panel .sw{display:flex;align-items:center;gap:12px}
+#panel .sw input{width:26px;height:26px}
+#done{background:var(--ink);color:#fff;font-weight:700;padding:16px;border-radius:16px}
+@media (orientation:landscape){
+ #windows{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+ .bar{min-height:52px}.round{width:52px;height:52px}
+ #field{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:0 92px 0 0}
+ .animal{font-size:min(16vw,26vh)}
+ .face{width:min(26vw,52vh);height:min(26vw,52vh)}
+ .cr{height:46px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home" class="screen">
+  <div id="windows">
+    <button class="win" data-go="sort"><span class="pane" style="background:#ffd9a8"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#ffd9a8"/><circle cx="33" cy="45" r="18" fill="#e5484d"/><rect x="50" y="60" width="32" height="32" rx="4" fill="#2f7fd8"/><path d="M66 22l15 27H51z" fill="#3fa35b"/></svg></span>Shapes</button>
+    <button class="win" data-go="count"><span class="pane" style="background:#a9dcb4"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#a9dcb4"/><text x="50" y="52" font-size="36" text-anchor="middle">🐥</text><text x="31" y="93" font-size="36" text-anchor="middle">🐥</text><text x="69" y="93" font-size="36" text-anchor="middle">🐥</text></svg></span>Counting</button>
+    <button class="win" data-go="feel"><span class="pane" id="feelpane"></span>Feelings</button>
+    <button class="win" data-go="draw"><span class="pane" style="background:#fff"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#fff"/><path d="M20 78c10-46 24-46 26-16s16 28 34-18" fill="none" stroke="#8a5cc9" stroke-width="9" stroke-linecap="round"/><path d="M26 95h48" stroke="#f0803c" stroke-width="9" stroke-linecap="round"/></svg></span>Drawing</button>
+  </div>
+  <div id="foot"><span id="status" role="status">Saving for the plane…</span><button id="grown">Grown-ups: hold</button></div>
+</main>
+
+<section id="sort" class="screen game" style="--bg:#ffe3bf" hidden><div class="bar"></div><div class="stage"><div class="row" id="slots"></div><div class="row" id="tray"></div></div></section>
+<section id="count" class="screen game" style="--bg:#c4e8cb" hidden><div class="bar"></div><div class="stage"><div id="field"></div></div></section>
+<section id="feel" class="screen game" style="--bg:#c5e4f5" hidden><div class="bar"></div><div class="stage"><div id="faces"></div></div></section>
+<section id="draw" class="screen game" style="--bg:#d9cdf0" hidden><div class="bar"></div><div id="paper"><canvas></canvas></div><div id="crayons"></div></section>
+
+<section id="panel" class="screen" hidden>
+  <h1>For grown-ups</h1>
+  <p id="pstatus"></p>
+  <label>Her name (optional, stays on this phone)<input id="name" type="text" maxlength="20" autocomplete="off"></label>
+  <label class="sw"><input id="voice" type="checkbox">Voice and sounds</label>
+  <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
+  <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
+  <button id="done">Done</button>
+</section>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n), shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const ICON={home:'<svg viewBox="0 0 24 24" fill="none" stroke="#1f3350" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>',
+ say:'<svg viewBox="0 0 24 24" fill="none" stroke="#1f3350" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>',
+ clear:'<svg viewBox="0 0 24 24" fill="none" stroke="#1f3350" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'};
+
+/* sound */
+let voiceOn=store.get('voice','1')==='1', ac, sayT;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en')&&v.localService!==false);return v.find(x=>/Samantha/.test(x.name))||v.find(x=>x.lang==='en-US')||v[0]}
+function say(t){clearTimeout(sayT);if(!voiceOn||!('speechSynthesis' in window))return;
+ const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.pitch=1.1;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)};
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();sayT=setTimeout(go,80)}else go()}
+function hush(){clearTimeout(sayT);if('speechSynthesis' in window)speechSynthesis.cancel()}
+function tone(notes){if(!voiceOn)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();
+ notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)})}catch{}}
+const ding=()=>tone([523,659]), yay=()=>tone([523,659,784]);
+const nm=()=>{const n=store.get('name','').trim();return n&&rnd(2)?', '+n:''};
+const praise=()=>['You did it','Nice work','That’s it'][rnd(3)]+nm()+'! ';
+
+/* navigation */
+let current=null,prompt='';
+$$('.game').forEach(g=>{const b=g.querySelector('.bar');b.innerHTML=`<button class="round h" aria-label="Home">${ICON.home}</button><div class="ask"></div><button class="round r" aria-label="${g.id==='draw'?'New page':'Say it again'}">${g.id==='draw'?ICON.clear:ICON.say}</button>`;
+ b.querySelector('.h').onclick=()=>show(null);
+ b.querySelector('.r').onclick=()=>g.id==='draw'?wipe():say(prompt)});
+function ask(t,spoken){prompt=spoken||t;$('#'+current+' .ask').textContent=t;say(prompt)}
+function show(id){hush();current=id;$$('.game').forEach(g=>g.hidden=g.id!==id);$('#home').hidden=!!id;if(id)games[id]()}
+$$('.win').forEach(b=>b.onclick=()=>{ding();show(b.dataset.go)});
+function nextBtn(id){const s=$('#'+id+' .stage'),b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next');b.innerHTML=ICON.next;b.onclick=()=>{b.remove();games[id]()};s.append(b)}
+const clearNext=id=>$('#'+id+' .next')?.remove();
+
+/* shapes */
+const COLORS={red:'#e5484d',yellow:'#f6b91a',blue:'#2f7fd8',green:'#3fa35b',purple:'#8a5cc9',orange:'#f0803c'};
+const SHAPES={circle:'<circle cx="50" cy="50" r="42"/>',square:'<rect x="11" y="11" width="78" height="78" rx="5"/>',triangle:'<path d="M50 10 92 86H8z"/>',star:'<path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z"/>',heart:'<path d="M50 88C10 60 6 42 10 28 16 10 40 8 50 28 60 8 84 10 90 28c4 14 0 32-40 60z"/>'};
+const svg=(s,f)=>`<svg viewBox="0 0 100 100" fill="${f}" stroke-linejoin="round">${SHAPES[s]}</svg>`;
+let sortRound=0;
+function sort(){clearNext('sort');const byColor=sortRound++%2===1;const cs=shuffle(Object.keys(COLORS)).slice(0,3),ss=shuffle(Object.keys(SHAPES)).slice(0,3);
+ const items=[0,1,2].map(i=>({c:cs[i],s:ss[i],i}));
+ $('#slots').innerHTML=items.map(p=>byColor?`<div class="slot bucket" data-k="${p.i}" style="background:${COLORS[p.c]}55;border-color:${COLORS[p.c]}"></div>`:`<div class="slot" data-k="${p.i}">${svg(p.s,'rgba(31,51,80,.22)')}</div>`).join('');
+ $('#tray').innerHTML='';let left=3;
+ shuffle(items).forEach(p=>{const cell=document.createElement('div');cell.className='cell';const el=document.createElement('div');el.className='piece';el.dataset.k=p.i;el.innerHTML=svg(p.s,COLORS[p.c]);cell.append(el);$('#tray').append(cell);
+  let id=null,x,y,locked=false;
+  el.onpointerdown=e=>{if(locked||id!==null)return;id=e.pointerId;x=e.clientX;y=e.clientY;try{el.setPointerCapture(id)}catch{}el.classList.add('drag');say(p.c+' '+p.s)};
+  el.onpointermove=e=>{if(e.pointerId===id)el.style.transform=`translate(${e.clientX-x}px,${e.clientY-y}px)`};
+  el.onpointercancel=e=>{if(e.pointerId===id){id=null;el.classList.remove('drag');el.style.transform=''}};
+  el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   let best,bd=1e9;$$('#slots .slot').forEach(s=>{const q=s.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-cx,q.top+q.height/2-cy);if(d<bd){bd=d;best=s}});
+   el.classList.remove('drag');el.style.transform='';
+   if(bd<r.width*.8){if(best.dataset.k==p.i){locked=true;best.append(el);best.classList.add('hop');ding();
+     if(!--left){yay();say(praise()+(byColor?'All the colors match.':'All the shapes fit.'));nextBtn('sort')}else say(byColor?p.c:p.s)}
+    else say('Try another spot')}}});
+ ask(byColor?'Match the colors':'Where does each shape go?')}
+
+/* counting */
+const ANIMALS=[['🐥','duckling','ducklings'],['🐶','puppy','puppies'],['🐱','kitty','kitties'],['🐸','frog','frogs'],['🐰','bunny','bunnies'],['🐷','pig','pigs'],['🐵','monkey','monkeys'],['🐢','turtle','turtles'],['🐘','elephant','elephants'],['🐠','fish','fish']];
+const WORDS=['','one','two','three','four','five'];let lastN=0,lastA=-1;
+function count(){clearNext('count');let n,a;do n=1+rnd(5);while(n===lastN);do a=rnd(ANIMALS.length);while(a===lastA);lastN=n;lastA=a;const [e,one,many]=ANIMALS[a];
+ const spots=shuffle([0,1,2,3,4,5]).slice(0,n);let k=0;$('#field').innerHTML='';
+ for(let i=0;i<6;i++){if(!spots.includes(i)){$('#field').append(document.createElement('span'));continue}
+  const b=document.createElement('button');b.className='animal';b.setAttribute('aria-label',one);b.innerHTML=`<span>${e}</span>`;
+  b.onclick=()=>{const s=b.firstChild;s.classList.remove('hop');void s.offsetWidth;s.classList.add('hop');if(b.dataset.n)return;b.dataset.n=++k;b.insertAdjacentHTML('beforeend',`<b>${k}</b>`);
+   if(k<n){ding();say(WORDS[k])}else{yay();const t=`${WORDS[n]} ${n===1?one:many}`;$('#count .ask').textContent=t[0].toUpperCase()+t.slice(1)+'!';prompt=t;say(`${WORDS[k]}! ${t}!`);nextBtn('count')}};
+  $('#field').append(b)}
+ ask('How many '+many+'?',`How many ${many}? Touch and count.`)}
+
+/* feelings */
+const L='stroke="#1f3350" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"',eyes='<circle cx="35" cy="44" r="5.500" fill="#1f3350"/><circle cx="65" cy="44" r="5.500" fill="#1f3350"/>';
+const FEEL={happy:['#ffd34d',eyes+`<path d="M29 60q21 24 42 0" ${L}/>`,'What makes you happy?'],
+ sad:['#8fbdf0',eyes+`<path d="M33 73q17-17 34 0M27 34l13-5M73 34l-13-5" ${L}/><path d="M32 53q-7 11 0 13 7-2 0-13z" fill="#2f7fd8"/>`,'What helps when you feel sad?'],
+ angry:['#f58b7a',eyes+`<path d="M34 71q16-13 32 0M26 29l16 8M74 29l-16 8" ${L}/>`,'Can you take a big slow breath?'],
+ surprised:['#ffb066',eyes+`<ellipse cx="50" cy="69" rx="9" ry="11" fill="#1f3350"/><path d="M27 31q8-8 15-2M73 31q-8-8-15-2" ${L}/>`,'Can you make a surprised face?'],
+ sleepy:['#c3aee8',`<path d="M27 45q8 7 16 0M57 45q8 7 16 0" ${L}/><ellipse cx="50" cy="67" rx="7" ry="5" fill="#1f3350"/>`,'What do you do when you are sleepy?'],
+ scared:['#a5dcc2',`<circle cx="35" cy="43" r="10" fill="#fff"/><circle cx="65" cy="43" r="10" fill="#fff"/><circle cx="35" cy="43" r="4" fill="#1f3350"/><circle cx="65" cy="43" r="4" fill="#1f3350"/><path d="M31 70q6-8 12 0t13 0 13 0M27 28l13-5M73 28l-13-5" ${L}/>`,'Who can give you a hug when you feel scared?']};
+const face=f=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="${FEEL[f][0]}"/>${FEEL[f][1]}</svg>`;
+$('#feelpane').innerHTML='<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#8fd0ee"/><g transform="translate(18 28) scale(.64)">'+face('happy').replace(/<\/?svg[^>]*>/g,'')+'</g></svg>';
+let lastF='';
+function feel(){clearNext('feel');let t;do t=Object.keys(FEEL)[rnd(6)];while(t===lastF);lastF=t;let done=false;
+ const opts=shuffle([t,...shuffle(Object.keys(FEEL).filter(f=>f!==t)).slice(0,2)]);$('#faces').innerHTML='';
+ opts.forEach(f=>{const b=document.createElement('button');b.className='face';b.setAttribute('aria-label',f);b.innerHTML=face(f);
+  b.onclick=()=>{if(done){if(f===t)say(prompt);return}
+   if(f===t){done=true;yay();$$('.face').forEach(x=>x.classList.add(x===b?'big':'dim'));ask(FEEL[t][2],`Yes, ${t}. ${FEEL[t][2]}`);nextBtn('feel')}
+   else{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');say(`That one is ${f}. Can you find ${t}?`)}};
+  $('#faces').append(b)});
+ ask(`Who looks ${t}?`)}
+
+/* drawing */
+const cv=$('#paper canvas'),cx=cv.getContext('2d');let ink=COLORS.red,pts=new Map();
+Object.entries({...COLORS}).forEach(([n,c],i)=>{const b=document.createElement('button');b.className='cr'+(i?'':' on');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{ink=c;$$('.cr').forEach(x=>x.classList.toggle('on',x===b));say(n)};$('#crayons').append(b)});
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||(cv.width===w&&cv.height===h))return;
+ let old;if(cv.width&&cv.dataset.used){old=document.createElement('canvas');old.width=cv.width;old.height=cv.height;old.getContext('2d').drawImage(cv,0,0)}
+ cv.width=w;cv.height=h;if(old){const s=Math.min(w/old.width,h/old.height);cx.drawImage(old,(w-old.width*s)/2,(h-old.height*s)/2,old.width*s,old.height*s)}
+ cx.setTransform(d,0,0,d,0,0);cx.lineCap=cx.lineJoin='round';cx.lineWidth=16}
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function line(a,b){cx.strokeStyle=ink;cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke()}
+cv.onpointerdown=e=>{const p=at(e);cv.dataset.used=1;pts.set(e.pointerId,p);line(p,p)};
+cv.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const p=at(e);line(a,p);pts.set(e.pointerId,p)};
+cv.onpointerup=cv.onpointercancel=cv.onpointerleave=e=>pts.delete(e.pointerId);
+function wipe(){cx.clearRect(0,0,cv.width,cv.height);tone([659,523])}
+function draw(){requestAnimationFrame(fit);ask('Draw anything you like')}
+new ResizeObserver(()=>current==='draw'&&fit()).observe($('#paper'));
+const games={sort,count,feel,draw};
+
+/* grown-ups: press and hold */
+let hold;const g=$('#grown');
+g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
+g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(hold);g.textContent='Grown-ups: hold'};
+$('#name').oninput=e=>store.set('name',e.target.value);
+$('#voice').onchange=e=>{voiceOn=e.target.checked;store.set('voice',voiceOn?'1':'0');if(!voiceOn)hush()};
+$('#done').onclick=()=>{$('#name').blur();$('#panel').hidden=true;scrollTo(0,0)};
+['gesturestart','dblclick','contextmenu'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('visibilitychange',()=>document.hidden&&hush());
+
+/* offline copy */
+const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+function status(t,ok){$('#status').textContent=$('#pstatus').textContent=t;$('#status').classList.toggle('ok',!!ok)}
+(async()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(!('serviceWorker' in navigator)){status('Can’t save offline in this browser. Use Safari.');return}
+ try{navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const slow=setTimeout(()=>status('Not saved yet. Connect to Wi-Fi and reopen.'),20000);
+  await navigator.serviceWorker.ready;
+  const all=await Promise.all(FILES.map(f=>caches.match(f)));clearTimeout(slow);
+  if(all.some(x=>!x))status('Not saved yet. Connect to Wi-Fi and reopen.');
+  else if(app)status('✓ Ready for the plane',true);
+  else status('Next: Share › Add to Home Screen, then open the icon.')
+ }catch{status('Not saved yet. Connect to Wi-Fi and reopen.')}})();
+</script>
+</body>
+</html>
