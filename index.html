@@ -52,6 +52,9 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .bucket .piece{transform:scale(.66)}
 /* spell */
 #pic{height:22%;display:grid;place-items:center;font-size:min(20vw,15vh);line-height:1}
+#pic img{max-width:100%;max-height:100%;min-height:0;border:6px solid #fff;border-radius:18px;box-shadow:0 3px 0 rgba(31,51,80,.2);display:block}
+.photo #pic{height:32%}
+.photo #pic.hop{animation:hop .4s}
 #wslots{display:flex;justify-content:center;gap:6px;padding:6px 0}
 .ws,.gap{width:var(--s);height:calc(var(--s)*1.15);font-size:calc(var(--s)*.68);font-weight:800;line-height:1;display:grid;place-items:center;position:relative;flex:none}
 .ws{border-radius:18%;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 3px rgba(31,51,80,.2);color:rgba(31,51,80,.3)}
@@ -82,6 +85,13 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #panel h1{font-size:26px}
 #panel>*{flex:none}
 #panel textarea{resize:none;height:132px}
+.ph{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--seam)}
+.ph img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none}
+.ph div{flex:1;min-width:0;display:grid;gap:8px}
+.ph button{justify-self:start;padding:8px 0;font-size:15px;font-weight:600;color:#b3261e}
+.ph .note{color:#b3261e;font-weight:600}
+#add{display:block;text-align:center;padding:14px;border-radius:14px;background:var(--wall);font-weight:700;position:relative;overflow:hidden}
+#add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 #panel small{font-size:14px;font-weight:400;display:block}
 #panel input[type=text],#panel textarea{font:inherit;width:100%;padding:12px;border:2px solid var(--seam);border-radius:12px;-webkit-user-select:text;user-select:text;color:inherit;background:#fff}
 #panel label{font-weight:600;display:block}
@@ -90,6 +100,8 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #done{background:var(--ink);color:#fff;font-weight:700;padding:16px;border-radius:16px}
 @media (orientation:landscape){
  #pic{height:24%;font-size:18vh}#wtray{padding:0 92px}
+ .photo #pic{position:absolute;left:0;top:8px;bottom:8px;width:30%;height:auto}
+ .photo #wslots{margin-left:32%;padding-top:5vh}.photo #wtray{margin-left:32%;padding:0 92px 0 0}
  #windows{grid-template-columns:repeat(5,1fr);grid-template-rows:1fr}.win:last-child{grid-column:auto}
  .bar{min-height:52px}.round{width:52px;height:52px}
  #field{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);padding:0 92px 0 0}
@@ -123,13 +135,14 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
   <p id="pstatus"></p>
   <label>Her name (optional, stays on this phone)<input id="name" type="text" maxlength="20" autocomplete="off"></label>
   <label>Say it like (only if the voice gets her name wrong)<input id="sayas" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-  <label>Words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Her name comes first, then every third word.</small></label>
+  <div><b>Photos to spell</b><small>Pick photos, then type a word for each. They stay on this phone and are never uploaded. A photo with her name is shown when she spells her name.</small><div id="plist"></div><p id="pmsg" role="status"></p><label id="add">Add photos<input id="pick" type="file" accept="image/*" multiple></label></div>
+  <label>Other words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Clear this list to spell only photos and her name.</small></label>
   <label class="sw"><input id="hint" type="checkbox">Show faint letters to match</label>
   <label class="sw"><input id="voice" type="checkbox">Voice and sounds</label>
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
-  <small>Version 2</small>
+  <small>Version 3</small>
 </section>
 
 <script>
@@ -182,15 +195,42 @@ const ABC={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'ey
 const isL=c=>/\p{L}/u.test(c), letterName=c=>ABC[c.normalize('NFD')[0].toLowerCase()]||c;
 const tidy=w=>[...w.normalize('NFC').replace(/’/g,"'").replace(/[^\p{L}' -]/gu,'').trim().replace(/\s+/g,' ')], fits=w=>{const n=w.filter(isL).length;return n>0&&n<=10};
 const wordList=()=>store.get('words',DEFAULT_WORDS).split(/[\n,]/).map(tidy).filter(fits).map(w=>w.join(''));
-let spellRound=0,bag=[],lastW='';
-function nextWord(){let name=tidy(store.get('name',''));if(!fits(name))name=tidy(name.join('').split(/[ -]/)[0]);let l=wordList();if(fits(name)&&(spellRound++%3===0||!l.length))return{w:name.join(''),me:true};
- if(!l.length)l=DEFAULT_WORDS.split('\n');bag=bag.filter(w=>l.includes(w));
- if(!bag.length){bag=shuffle(l);if(bag.length>1&&bag.at(-1)===lastW)bag.reverse()}
- return{w:lastW=bag.pop()}}
-function sizeWord(){const st=$('#spell .stage'),W=st.clientWidth,H=st.clientHeight,n=$$('#wslots .ws').length,g=$$('#wslots .gap').length;if(!W||!n)return;
+/* photos: small copies kept in this phone's own storage */
+let photos=[];
+const dbp=new Promise((ok,no)=>{try{const q=indexedDB.open('kid-games',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+const idb=(mode,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+const loaded=idb('readonly',o=>o.getAll()).then(a=>photos=a).catch(()=>{});
+const pmsg=t=>$('#pmsg').textContent=t;
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
+ const k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}finally{URL.revokeObjectURL(u)}}
+function photoRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<img alt=""><div><input type="text" class="w" maxlength="24" placeholder="Word, like Grandma" aria-label="Word for this photo" autocomplete="off" autocorrect="off" spellcheck="false"><small class="note"></small><input type="text" class="a" maxlength="40" placeholder="Say it like (optional)" aria-label="Say it like" autocomplete="off" autocorrect="off" spellcheck="false"><button>Remove</button></div>';
+ const q=x=>row.querySelector(x),w=q('.w'),a=q('.a'),n=q('.note'),b=q('button');q('img').src=p.img;w.value=p.word;a.value=p.say;
+ const check=()=>{const t=tidy(w.value);n.textContent=fits(t)?'':t.some(isL)?'Too long. Use up to 10 letters.':'Type a word to use this photo.'};check();
+ const save=()=>{p.word=w.value;p.say=a.value;check();idb('readwrite',o=>o.put(p)).catch(()=>pmsg('That change couldn’t be saved.'))};w.oninput=a.oninput=save;
+ b.onclick=()=>{if(b.dataset.sure){idb('readwrite',o=>o.delete(p.id)).then(()=>{photos=photos.filter(x=>x!==p);row.remove()}).catch(()=>pmsg('That photo couldn’t be removed.'))}
+  else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},3000)}};
+ return row}
+function drawList(){$('#plist').innerHTML='';photos.forEach(p=>$('#plist').append(photoRow(p)))}
+$('#pick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let bad=0,full=0;pmsg('Adding…');
+ for(const f of fs){let img;try{img=await shrink(f)}catch{bad++;continue}
+  const p={img,word:'',say:''};try{p.id=await idb('readwrite',o=>o.add(p));photos.push(p);$('#plist').append(photoRow(p))}catch{full++}}
+ pmsg(full?'Some photos couldn’t be saved on this phone.':bad?'Some photos couldn’t be opened.':'')};
+
+let spellRound=0,bag=[],lastK='';
+function nextWord(){let name=tidy(store.get('name',''));if(!fits(name))name=tidy(name.join('').split(/[ -]/)[0]);const has=fits(name),nm=name.join('');
+ const all=photos.map(p=>({w:tidy(p.word),p})).filter(x=>fits(x.w)).map(x=>({w:x.w.join(''),img:x.p.img,say:x.p.say.trim(),k:'p'+x.p.id}));
+ const mine=x=>has&&x.w.toLowerCase()===nm.toLowerCase(),selfie=shuffle(all.filter(mine))[0],ph=all.filter(x=>!mine(x));
+ let wd=wordList().map(w=>({w,k:'w'+w}));if(!has&&!ph.length&&!wd.length)wd=DEFAULT_WORDS.split('\n').map(w=>({w,k:'w'+w}));
+ const n=spellRound++%3;if(has&&(n===0||!ph.length&&!wd.length))return{w:nm,me:true,img:selfie?.img};
+ const pool=!ph.length?wd:!wd.length?ph:(has?n===1:spellRound%2===1)?ph:wd;
+ let left=pool.filter(x=>bag.includes(x.k));if(!left.length){bag=bag.concat(pool.map(x=>x.k));left=pool.length>1?pool.filter(x=>x.k!==lastK):pool}
+ const pick=left[rnd(left.length)];bag=bag.filter(k=>k!==pick.k);lastK=pick.k;return pick}
+function sizeWord(){const st=$('#spell .stage'),W=$('#wslots').clientWidth,H=st.clientHeight,n=$$('#wslots .ws').length,g=$$('#wslots .gap').length;if(!W||!n)return;
  const sl=Math.min(84,H*.2,(W-6*(n+g-1))/(n+g*.4));st.style.setProperty('--s',sl+'px');st.style.setProperty('--t',Math.min(Math.max(sl,54),H*.19,84)+'px')}
-function spell(){clearNext('spell');const {w,me}=nextWord(),cs=[...w],ls=cs.filter(isL),hint=store.get('hint','1')==='1',spoken=me?spokenName():w;let left=ls.length;
- $('#pic').textContent=me?'💛':PICS[w.toLowerCase()]||'';$('#wslots').innerHTML='';$('#wtray').innerHTML='';
+function spell(){clearNext('spell');const {w,me,img,say:as}=nextWord(),cs=[...w],ls=cs.filter(isL),hint=store.get('hint','1')==='1',spoken=me?spokenName():as||w;let left=ls.length;
+ $('#pic').textContent=img?'':me?'💛':PICS[w.toLowerCase()]||'';$('#spell .stage').classList.toggle('photo',!!img);$('#pic').classList.remove('hop');if(img){const i=new Image();i.src=img;i.alt=w;i.draggable=false;$('#pic').append(i)}
+$('#wslots').innerHTML='';$('#wtray').innerHTML='';
  cs.forEach(c=>{const d=document.createElement('div');if(isL(c)){d.className='ws';d.dataset.c=c;d.textContent=hint?c:''}else{d.className='gap';d.textContent=c}$('#wslots').append(d)});
  let mix=shuffle(ls);for(let i=0;i<9&&mix.join('')===ls.join('');i++)mix=shuffle(ls);
  mix.forEach((c,i)=>{const h=document.createElement('div'),t=document.createElement('div');h.className='hole';t.className='tile';t.textContent=c;t.style.color=Object.values(COLORS)[[0,2,3,4][i%4]];h.append(t);$('#wtray').append(h);
@@ -198,7 +238,7 @@ function spell(){clearNext('spell');const {w,me}=nextWord(),cs=[...w],ls=cs.filt
    const [m,md]=nearest(open.filter(x=>x.dataset.c===c),cx,cy);
    if(md>Math.max(sl*.8,44)){if(nearest(open,cx,cy)[1]<sl*.7)say('Try another spot');return false}
    m.dataset.f=1;m.textContent='';m.append(t);t.style.color='';ding();
-   if(--left)say(letterName(c));else{yay();$$('#wslots .ws').forEach(x=>x.classList.add('hop'));say(ls.map(letterName).join(', ')+'. '+spoken+'! '+(me?'That’s your name!':'You spelled '+spoken+'!'));nextBtn('spell')}
+   if(--left)say(letterName(c));else{yay();$$('#wslots .ws').forEach(x=>x.classList.add('hop'));if(img)$('#pic').classList.add('hop');say(ls.map(letterName).join(', ')+'. '+spoken+'! '+(me?'That’s your name!':'You spelled '+spoken+'!'));nextBtn('spell')}
    return true})});
  sizeWord();ask(me?'Spell your name!':'Spell '+w,me?`Let’s spell your name. ${spoken}.`:`Let’s spell ${spoken}.`)}
 new ResizeObserver(()=>current==='spell'&&sizeWord()).observe($('#spell .stage'));
@@ -272,7 +312,7 @@ const games={sort,spell,count,feel,draw};
 
 /* grown-ups: press and hold */
 let hold;const g=$('#grown');
-g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
+g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');drawList();pmsg('');$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
 g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(hold);g.textContent='Grown-ups: hold'};
 $('#name').oninput=e=>store.set('name',e.target.value);
 $('#sayas').oninput=e=>store.set('sayas',e.target.value);
