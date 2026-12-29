@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .screen{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
 /* home: a cabin wall with four windows */
 #home{gap:10px}
-#windows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+#windows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);gap:8px 12px}
 .win{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;min-width:0;font-weight:700;font-size:17px;transition:transform .12s}
 .win:active{transform:scale(.96)}
 .pane{flex:1;min-height:0;width:100%;max-width:170px;border-radius:42%/32%;background:var(--sky);border:9px solid var(--rim);box-shadow:0 0 0 2px var(--seam);overflow:hidden}
@@ -108,6 +108,12 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #page{position:absolute;inset:0;background:#fff;border-radius:24px;overflow:hidden}
 #page>*{position:absolute;display:block}
 #rub{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;touch-action:none}
+/* puzzle */
+#pstage{margin-top:8px;touch-action:none}
+#board{position:absolute;border-radius:10px;background:#ffffffb0}
+.pz{position:absolute;touch-action:none;transition:transform .28s;z-index:2;filter:drop-shadow(0 2px 2px rgba(31,51,80,.35))}
+.pz.drag{transition:none;z-index:6;filter:drop-shadow(0 8px 8px rgba(31,51,80,.4))}
+.pz.in{z-index:1;filter:none;pointer-events:none}
 /* celebrations */
 #party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 #cheer{position:fixed;left:max(16px,env(safe-area-inset-left));right:16px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 12px));z-index:16;pointer-events:none;display:flex;justify-content:center}
@@ -124,14 +130,19 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #panel h1{font-size:26px}
 #panel>*{flex:none}
 #panel textarea{resize:none;height:132px}
-.ph{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--seam)}
-.ph img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none}
-.ph div{flex:1;min-width:0;display:grid;gap:8px}
-.ph button{justify-self:start;padding:8px 0;font-size:15px;font-weight:600;color:#b3261e}
-.ph .two{width:104px;flex:none;gap:6px}
-.ph .two img{width:104px;height:auto;max-height:130px;object-fit:contain;background:#fff;border:1px solid var(--seam)}
-.ph input[type=range]{width:100%;height:32px;touch-action:none;accent-color:var(--ink)}
-#panel .ph .ends{display:flex;justify-content:space-between}
+.ph{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--seam)}
+.ph>img{width:92px;height:92px;object-fit:cover;border-radius:12px;flex:none}
+.ph>div{flex:1;min-width:0;display:grid;gap:8px}
+.ph .uses{display:flex;flex-wrap:wrap;gap:4px 14px}
+#panel .ph .uses label{display:flex;align-items:center;gap:6px;font-size:15px;min-height:32px}
+.ph .uses input{width:22px;height:22px;accent-color:var(--ink)}
+.ph summary{font-size:15px;font-weight:600;padding:6px 0;cursor:pointer}
+.ph details>*+*{margin-top:8px}
+.ph .l{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff;border:1px solid var(--seam);border-radius:12px}
+.ph button{padding:8px 0;font-size:15px;font-weight:600;color:#b3261e}
+#panel input[type=range]{display:block;width:100%;height:36px;touch-action:none;accent-color:var(--ink)}
+#panel .ends{display:flex;justify-content:space-between}
+#panel fieldset{border:0;padding:0;display:grid;gap:8px}#panel legend{font-weight:700;padding:0 0 6px}
 .addb{display:block;text-align:center;padding:14px;border-radius:14px;background:var(--wall);font-weight:700;position:relative;overflow:hidden}
 .addb input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .ph .note{color:#b3261e;font-weight:600}
@@ -169,6 +180,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
     <button class="win" data-go="silly"><span class="pane" style="background:#d5e8a8" id="sillypane"></span>Silly faces</button>
     <button class="win" data-go="cook"><span class="pane" style="background:#ffe08a" id="cookpane"></span>Cooking</button>
     <button class="win" data-go="color"><span class="pane" style="background:#bfe6ea" id="colorpane"></span>Coloring</button>
+    <button class="win" data-go="puzzle"><span class="pane" style="background:#ffd2a6" id="puzzlepane"></span>Puzzle</button>
     <button class="win" data-go="draw"><span class="pane" style="background:#fff"><svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMid meet"><rect width="100" height="120" fill="#fff"/><path d="M20 78c10-46 24-46 26-16s16 28 34-18" fill="none" stroke="#8a5cc9" stroke-width="9" stroke-linecap="round"/><path d="M26 95h48" stroke="#f0803c" stroke-width="9" stroke-linecap="round"/></svg></span>Drawing</button>
   </div>
   <div id="foot"><span id="status" role="status">Saving for the plane…</span><button id="grown">Grown-ups: hold</button></div>
@@ -182,6 +194,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 <section id="silly" class="screen game" data-redo="1" style="--bg:#e3f0c4" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="tray"></div></div></div></section>
 <section id="cook" class="screen game" data-redo="1" style="--bg:#ffedb8" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="tray five"></div></div></div></section>
 <section id="color" class="screen game" data-redo="1" style="--bg:#cdeef0" hidden><div class="bar"></div><div class="stage" id="cstage"><div id="page"></div><canvas id="rub"></canvas></div></section>
+<section id="puzzle" class="screen game" data-redo="1" style="--bg:#ffe5cc" hidden><div class="bar"></div><div class="stage" id="pstage"><canvas id="board"></canvas></div></section>
 <section id="draw" class="screen game" style="--bg:#d9cdf0" hidden><div class="bar"></div><div id="paper"><canvas></canvas></div><div id="crayons"></div></section>
 
 <canvas id="party"></canvas><div id="cheer" aria-live="polite"></div>
@@ -191,16 +204,20 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
   <p id="pstatus"></p>
   <label>Her name (optional, stays on this phone)<input id="name" type="text" maxlength="20" autocomplete="off"></label>
   <label>Say it like (only if the voice gets her name wrong)<input id="sayas" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-  <div><b>Photos to spell</b><small>Pick photos, then type a word for each. They stay on this phone and are never uploaded. A photo with her name is shown when she spells her name.</small><div id="plist"></div><p id="pmsg" role="status"></p><label class="addb">Add photos<input id="pick" type="file" accept="image/*" multiple></label></div>
-  <div><b>Pictures to color</b><small>The app takes out the color and keeps the outlines, then she rubs it back in. Bold, simple pictures work best: one person, animal or thing on a plain background. They stay on this phone and are never uploaded.</small><div id="clist"></div><p id="cmsg" role="status"></p><label class="addb">Add pictures to color<input id="cpick" type="file" accept="image/*" multiple></label></div>
-  <label class="sw"><input id="mine" type="checkbox">Only use my pictures in Coloring</label>
-  <label>Other words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Clear this list to spell only photos and her name.</small></label>
+  <div><b>Pictures</b><small>Add a picture once and use it in Spelling, Coloring and Puzzle. For coloring, bold, simple pictures work best. They stay on this phone and are never uploaded.</small><div id="clist"></div><p id="cmsg" role="status"></p><label class="addb">Add pictures<input id="cpick" type="file" accept="image/*" multiple></label></div>
+  <fieldset id="which"><legend>Pictures in Coloring and Puzzle</legend>
+   <label class="sw"><input type="radio" name="which" value="only">Only my pictures</label>
+   <label class="sw"><input type="radio" name="which" value="first">Mine first, then the built-in ones</label>
+   <label class="sw"><input type="radio" name="which" value="mix">All mixed together</label></fieldset>
+  <label>Puzzle pieces: <output id="pnum">4</output><input id="pieces" type="range" min="4" max="12" step="1"><small class="ends"><span>4, easiest</span><span>12, hardest</span></small></label>
+  <label class="sw"><input id="pzhint" type="checkbox">Show a faint picture under the puzzle</label>
+  <label>Other words to spell, one per line<textarea id="words" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><small>Up to 10 letters each, shown as you type them. Clear this list to spell only your pictures and her name.</small></label>
   <label class="sw"><input id="hint" type="checkbox">Show faint letters to match</label>
   <label class="sw"><input id="voice" type="checkbox">Voice and sounds (off to start)</label>
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
-  <small>Version 7</small>
+  <small>Version 8</small>
 </section>
 
 <script>
@@ -298,31 +315,12 @@ const ABC={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'ey
 const isL=c=>/\p{L}/u.test(c), letterName=c=>ABC[c.normalize('NFD')[0].toLowerCase()]||c;
 const tidy=w=>[...w.normalize('NFC').replace(/’/g,"'").replace(/[^\p{L}' -]/gu,'').trim().replace(/\s+/g,' ')], fits=w=>{const n=w.filter(isL).length;return n>0&&n<=10};
 const wordList=()=>store.get('words',DEFAULT_WORDS).split(/[\n,]/).map(tidy).filter(fits).map(w=>w.join(''));
-/* photos: small copies kept in this phone's own storage */
-let photos=[];
-const dbp=new Promise((ok,no)=>{try{const q=indexedDB.open('kid-games',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
-const idb=(mode,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
-const loaded=idb('readonly',o=>o.getAll()).then(a=>photos=a).catch(()=>{});
-const pmsg=t=>$('#pmsg').textContent=t;
 async function shrink(file,max=720){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();
  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}finally{URL.revokeObjectURL(u)}}
-function photoRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<img alt=""><div><input type="text" class="w" maxlength="24" placeholder="Word, like Grandma" aria-label="Word for this photo" autocomplete="off" autocorrect="off" spellcheck="false"><small class="note"></small><input type="text" class="a" maxlength="40" placeholder="Say it like (optional)" aria-label="Say it like" autocomplete="off" autocorrect="off" spellcheck="false"><button>Remove</button></div>';
- const q=x=>row.querySelector(x),w=q('.w'),a=q('.a'),n=q('.note'),b=q('button');q('img').src=p.img;w.value=p.word;a.value=p.say;
- const check=()=>{const t=tidy(w.value);n.textContent=fits(t)?'':t.some(isL)?'Too long. Use up to 10 letters.':'Type a word to use this photo.'};check();
- const save=()=>{p.word=w.value;p.say=a.value;check();idb('readwrite',o=>o.put(p)).catch(()=>pmsg('That change couldn’t be saved.'))};w.oninput=a.oninput=save;
- b.onclick=()=>{if(b.dataset.sure){idb('readwrite',o=>o.delete(p.id)).then(()=>{photos=photos.filter(x=>x!==p);row.remove()}).catch(()=>pmsg('That photo couldn’t be removed.'))}
-  else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},3000)}};
- return row}
-function drawList(){$('#plist').innerHTML='';photos.forEach(p=>$('#plist').append(photoRow(p)))}
-$('#pick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let bad=0,full=0;pmsg('Adding…');
- for(const f of fs){let img;try{img=await shrink(f)}catch{bad++;continue}
-  const p={img,word:'',say:''};try{p.id=await idb('readwrite',o=>o.add(p));photos.push(p);$('#plist').append(photoRow(p))}catch{full++}}
- pmsg(full?'Some photos couldn’t be saved on this phone.':bad?'Some photos couldn’t be opened.':'')};
-
 let spellRound=0,bag=[],lastK='';
 function nextWord(){let name=tidy(store.get('name',''));if(!fits(name))name=tidy(name.join('').split(/[ -]/)[0]);const has=fits(name),nm=name.join('');
- const all=photos.map(p=>({w:tidy(p.word),p})).filter(x=>fits(x.w)).map(x=>({w:x.w.join(''),img:x.p.img,say:x.p.say.trim(),k:'p'+x.p.id}));
+ const all=pages.filter(p=>on(p,'spell')).map(p=>({w:tidy(p.name),p})).filter(x=>fits(x.w)).map(x=>({w:x.w.join(''),img:x.p.img,say:(x.p.say||'').trim(),k:'p'+x.p.id}));
  const mine=x=>has&&x.w.toLowerCase()===nm.toLowerCase(),selfie=shuffle(all.filter(mine))[0],ph=all.filter(x=>!mine(x));
  let wd=wordList().map(w=>({w,k:'w'+w}));if(!has&&!ph.length&&!wd.length)wd=DEFAULT_WORDS.split('\n').map(w=>({w,k:'w'+w}));
  const n=spellRound++%3;if(has&&(n===0||!ph.length&&!wd.length))return{w:nm,me:true,img:selfie?.img};
@@ -556,9 +554,21 @@ const pageSvg=(i,on)=>`<svg xmlns="http://www.w3.org/2000/svg" width="800" heigh
 
 /* her own pictures: color is taken out here on the phone, nothing is sent anywhere */
 let pages=[];
+const on=(p,k)=>p.use?.[k]!==false;
 const pdb=new Promise((ok,no)=>{try{const q=indexedDB.open('kid-games-pages',1);q.onupgradeneeded=()=>q.result.createObjectStore('pages',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 const pgs=(mode,f)=>pdb.then(d=>new Promise((ok,no)=>{const t=d.transaction('pages',mode),q=f(t.objectStore('pages'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
-pgs('readonly',o=>o.getAll()).then(a=>pages=a).catch(()=>{});
+/* spelling photos used to live in their own list: move each one over once, joining it to the same picture if it is already here */
+async function look(src){const i=await loadIm(src),c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,16,16);return{a:i.naturalWidth/i.naturalHeight,d:x.getImageData(0,0,16,16).data}}
+const alike=(p,q)=>{if(Math.abs(p.a/q.a-1)>.03)return false;let t=0;for(let i=0;i<1024;i++)t+=Math.abs(p.d[i]-q.d[i]);return t/768<7};
+async function moveOld(){const db=await new Promise((ok,no)=>{const q=indexedDB.open('kid-games',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ const old=(mode,f)=>new Promise((ok,no)=>{const t=db.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}),list=await old('readonly',o=>o.getAll());if(!list.length)return;
+ const have=[];for(const p of pages)have.push([p,await look(p.img)]);
+ for(const f of list){try{const l=await look(f.img),m=have.find(([,x])=>alike(x,l))?.[0];
+   if(m){if(f.word)m.name=f.word;if(f.say)m.say=f.say;await pgs('readwrite',o=>o.put(m))}
+   else{const p={img:f.img,line:await outline(f.img,3),level:3,name:f.word||'',say:f.say||''};p.id=await pgs('readwrite',o=>o.add(p));pages.push(p);have.push([p,l])}
+   await old('readwrite',o=>o.delete(f.id))}catch{}}
+ newBags();if(!$('#panel').hidden)drawPages()}
+pgs('readonly',o=>o.getAll()).then(a=>{pages=a;return moveOld()}).catch(()=>{});
 const loadIm=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 function blur(a,w,h,q){const t=new Float32Array(w*h),o=new Float32Array(w*h),n=2*q+1;
  for(let y=0;y<h;y++){let v=0,i=y*w;for(let x=-q;x<=q;x++)v+=a[i+Math.max(0,Math.min(w-1,x))];for(let x=0;x<w;x++){t[i+x]=v/n;v+=a[i+Math.min(w-1,x+q+1)]-a[i+Math.max(0,x-q)]}}
@@ -582,30 +592,35 @@ async function outline(src,level){const im=await loadIm(src),w=im.naturalWidth,h
  for(let i=0;i<N;i++){p[i*4]=31;p[i*4+1]=51;p[i*4+2]=80;p[i*4+3]=Math.min(255,Math.max(0,(soft[i]-.08)*1500))}
  x.putImageData(D,0,0);return c.toDataURL('image/png')}
 const cmsg=t=>$('#cmsg').textContent=t;
-function pageRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<div class="two"><img class="l" alt="Outline she will color"><img class="o" alt="Your picture"></div><div><input type="text" class="w" maxlength="24" placeholder="Name (optional)" aria-label="Name for this picture" autocomplete="off" autocorrect="off" spellcheck="false"><input type="range" min="1" max="5" step="1" aria-label="How many lines"><small class="ends"><span>Fewer lines</span><span>More lines</span></small><button>Remove</button></div>';
- const q=x=>row.querySelector(x),w=q('.w'),g=q('input[type=range]'),b=q('button');q('.l').src=p.line;q('.o').src=p.img;w.value=p.name;g.value=p.level;
+function pageRow(p){const row=document.createElement('div');row.className='ph';row.innerHTML='<img class="o" alt="Your picture"><div><input type="text" class="w" maxlength="24" placeholder="Word, like Grandma" aria-label="Word for this picture" autocomplete="off" autocorrect="off" spellcheck="false"><small class="note"></small><div class="uses"><label><input type="checkbox" value="spell">Spelling</label><label><input type="checkbox" value="color">Coloring</label><label><input type="checkbox" value="puzzle">Puzzle</label></div><details><summary>Outline, voice and remove</summary><img class="l" alt="Outline she will color"><input type="range" min="1" max="5" step="1" aria-label="How many lines"><small class="ends"><span>Fewer lines</span><span>More lines</span></small><input type="text" class="a" maxlength="40" placeholder="Say it like (optional)" aria-label="Say it like" autocomplete="off" autocorrect="off" spellcheck="false"><button>Remove picture</button></details></div>';
+ const q=x=>row.querySelector(x),w=q('.w'),a=q('.a'),g=q('input[type=range]'),b=q('button');q('.l').src=p.line;q('.o').src=p.img;w.value=p.name;a.value=p.say||'';g.value=p.level;
+ const note=()=>{const t=tidy(w.value);q('.note').textContent=!on(p,'spell')||fits(t)?'':t.some(isL)?'Too long for Spelling. Use up to 10 letters.':'Type a word to use it in Spelling.'};note();
  const save=()=>pgs('readwrite',o=>o.put(p)).catch(()=>cmsg('That change couldn’t be saved.'));
- w.oninput=()=>{p.name=w.value;save()};
- g.onchange=async()=>{const v=p.level=+g.value;row.style.opacity=.5;const l=await outline(p.img,v).catch(()=>null);if(p.level!==v)return;row.style.opacity='';if(l){q('.l').src=p.line=l;save()}};
- b.onclick=()=>{if(b.dataset.sure)pgs('readwrite',o=>o.delete(p.id)).then(()=>{pages=pages.filter(x=>x!==p);pageBag=[];row.remove()}).catch(()=>cmsg('That picture couldn’t be removed.'));
-  else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove'},3000)}};
+ w.oninput=()=>{p.name=w.value;note();save()};a.oninput=()=>{p.say=a.value;save()};
+ row.querySelectorAll('.uses input').forEach(c=>{c.checked=on(p,c.value);c.onchange=()=>{p.use={...p.use,[c.value]:c.checked};newBags();note();save()}});
+ g.onchange=async()=>{const v=p.level=+g.value;q('.l').style.opacity=.4;const l=await outline(p.img,v).catch(()=>null);if(p.level!==v)return;q('.l').style.opacity='';if(l){q('.l').src=p.line=l;save()}};
+ b.onclick=()=>{if(b.dataset.sure)pgs('readwrite',o=>o.delete(p.id)).then(()=>{pages=pages.filter(x=>x!==p);newBags();row.remove()}).catch(()=>cmsg('That picture couldn’t be removed.'));
+  else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{delete b.dataset.sure;b.textContent='Remove picture'},3000)}};
  return row}
 function drawPages(){$('#clist').innerHTML='';pages.forEach(p=>$('#clist').append(pageRow(p)))}
 $('#cpick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let bad=0,full=0;
- for(const [i,f] of fs.entries()){cmsg(`Making outlines… ${i+1} of ${fs.length}`);await new Promise(q=>setTimeout(q,30));let p;
-  try{const img=await shrink(f,900);p={img,line:await outline(img,3),level:3,name:''}}catch{bad++;continue}
-  try{p.id=await pgs('readwrite',o=>o.add(p));pages.push(p);pageBag=[];$('#clist').append(pageRow(p))}catch{full++}}
+ for(const [i,f] of fs.entries()){cmsg(`Adding… ${i+1} of ${fs.length}`);await new Promise(q=>setTimeout(q,30));let p;
+  try{const img=await shrink(f,900);p={img,line:await outline(img,3),level:3,name:'',say:''}}catch{bad++;continue}
+  try{p.id=await pgs('readwrite',o=>o.add(p));pages.push(p);newBags();$('#clist').append(pageRow(p))}catch{full++}}
  cmsg(full?'Some pictures couldn’t be saved on this phone.':bad?'Some pictures couldn’t be opened.':'')};
-$('#mine').onchange=e=>{store.set('mine',e.target.checked?'1':'0');pageBag=[]};
+const which=()=>store.get('which',store.get('mine','0')==='1'?'only':'first');
+$$('#which input').forEach(i=>i.onchange=()=>{store.set('which',i.value);newBags()});
+$('#pieces').oninput=e=>{store.set('pieces',e.target.value);$('#pnum').textContent=e.target.value};
+$('#pzhint').onchange=e=>store.set('pzhint',e.target.checked?'1':'0');
 
-const rub=$('#rub'),rx=rub.getContext('2d'),BR=17;let pg=null,ph=200,segs=[],todo=[],total=0,pageDone=false,rubPts=new Map(),pageBag=[];
+const rub=$('#rub'),rx=rub.getContext('2d'),BR=17;let pg=null,ph=200,segs=[],todo=[],total=0,pageDone=false,rubPts=new Map();
 const pageName=p=>p.img?p.name.trim()||'your picture':'the '+PAGES[p.i][0];
 /* the paper fills the whole screen. A drawing is 200 units wide from 0,0; the paper reaches past it on every side */
 let art=null,view={x:0,y:0,k:1},paperC=null,bgk='lilac';
 const motif={dots(x){x.arc(0,0,5,0,7)},bubble(x){x.arc(0,0,8,0,6.2832);x.closePath();x.moveTo(5.5,0);x.arc(0,0,5.5,0,6.2832,true)},star(x){for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?4:9;x.lineTo(q*Math.cos(a),q*Math.sin(a))}},heart(x){x.moveTo(0,8);x.bezierCurveTo(-14,-2,-7,-11,0,-4);x.bezierCurveTo(7,-11,14,-2,0,8)},daisy(x){for(let i=0;i<6;i++){const a=i*1.0472;x.moveTo(6*Math.cos(a)+3.4,6*Math.sin(a));x.arc(6*Math.cos(a),6*Math.sin(a),3.4,0,7)}},cloud(x){x.arc(-8,2,5,0,7);x.moveTo(7,-1);x.arc(0,-1,7,0,7);x.moveTo(13,2);x.arc(8,2,5,0,7)}};
-function paper(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),[base,m,col]=BG[bgk],{k}=view;x.fillStyle=base;x.fillRect(0,0,w,h);x.fillStyle=col;const st=m==='cloud'?46:34;
+function paper(w,h,view_=view,art_=art,ph_=ph,bg_=bgk){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),[base,m,col]=BG[bg_],{k}=view_;x.fillStyle=base;x.fillRect(0,0,w,h);x.fillStyle=col;const st=m==='cloud'?46:34;
  for(let a=0,n=0;a<h/k+st;a+=st,n++)for(let b=n%2?st/2:0;b<w/k+st;b+=st){x.setTransform(k,0,0,k,b*k,a*k);x.beginPath();motif[m](x);x.fill()}
- x.setTransform(1,0,0,1,0,0);x.drawImage(art,-view.x*k,-view.y*k,200*k,ph*k);return c}
+ x.setTransform(1,0,0,1,0,0);x.drawImage(art_,-view_.x*k,-view_.y*k,200*k,ph_*k);return c}
 function rubInk(){rx.strokeStyle=rx.createPattern(paperC,'no-repeat');rx.lineCap=rx.lineJoin='round';rx.lineWidth=BR*2*view.k}
 function rubSeg([a,b,c,d]){const {x,y,k}=view;rx.beginPath();rx.moveTo((a-x)*k,(b-y)*k);rx.lineTo((c-x)*k+.01,(d-y)*k);rx.stroke()}
 function rubFit(){const st=$('#cstage'),W=st.clientWidth,H=st.clientHeight;if(W<30||H<30||!art)return;const d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d),k=Math.min(w/208,h/(ph+8));
@@ -633,14 +648,58 @@ cst.onpointerup=cst.onpointercancel=e=>rubPts.delete(e.pointerId);
 new ResizeObserver(()=>current==='color'&&rubFit()).observe(cst);
 const OURS=PAGES.map((_,i)=>({i}));
 function openPage(p){ask('Rub to color '+pageName(p));loadPage(p).catch(()=>{if(pg===p)nextBtn('color')})}
-function color(){if(!pageBag.length){const only=store.get('mine','0')==='1'&&pages.length;pageBag=[...(only?[]:shuffle(OURS)),...shuffle(pages)];const e=pageBag.length-1;if(e>0&&pageBag[e]===pg)[pageBag[e],pageBag[0]]=[pageBag[0],pageBag[e]]}openPage(pageBag.pop())}
+/* which picture comes next: taken from the end of the bag */
+const bags={color:[],puzzle:[]},lastPic={};
+function newBags(){bags.color=[];bags.puzzle=[]}
+function nextPic(k){let b=bags[k];if(!b.length){const mine=pages.filter(p=>on(p,k)),w=which();b=bags[k]=w==='only'&&mine.length?shuffle(mine):w==='mix'?shuffle([...OURS,...mine]):[...shuffle(OURS),...shuffle(mine)];const e=b.length-1;if(e>0&&b[e]===lastPic[k])[b[e],b[e-1]]=[b[e-1],b[e]]}return lastPic[k]=b.pop()}
+function color(){openPage(nextPic('color'))}
+
+/* puzzle: 4 to 12 pieces, in rows that suit the picture's shape */
+const ROWS=(n,a)=>({4:[2,2],5:[2,3],6:a>1.05?[2,2,2]:[3,3],7:[2,3,2],8:a>1.15?[2,2,2,2]:a<.87?[4,4]:[3,2,3],9:[3,3,3],10:a>1.15?[2,3,3,2]:[3,4,3],11:a>1.15?[3,3,2,3]:[4,3,4],12:a>1.05?[3,3,3,3]:[4,4,4]})[n];
+/* one side of a piece, walked clockwise; s is 1 for a tab, -1 for a notch, 0 for straight */
+function side(x0,y0,x1,y1,s,t){const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,m=L/2,q=(u,v)=>`${(x0+ux*u+uy*v*s).toFixed(2)} ${(y0+uy*u-ux*v*s).toFixed(2)}`;
+ return s?`L${q(m-.35*t,0)}C${q(m-.2*t,.3*t)} ${q(m-.7*t,.35*t)} ${q(m-.6*t,.75*t)}C${q(m-.5*t,1.2*t)} ${q(m+.5*t,1.2*t)} ${q(m+.6*t,.75*t)}C${q(m+.7*t,.35*t)} ${q(m+.2*t,.3*t)} ${q(m+.35*t,0)}L${q(L,0)}`:`L${q(L,0)}`}
+const shapeOf=(c,x,y,w,h,t)=>`M${x} ${y}`+side(x,y,x+w,y,c.s[0],t)+side(x+w,y,x+w,y+h,c.s[1],t)+side(x+w,y+h,x,y+h,c.s[2],t)+side(x,y+h,x,y,c.s[3],t)+'Z';
+function carve(rows){const o=[],flip=()=>rnd(2)?1:-1;let above=null;rows.forEach((n,r)=>{const row=[];for(let c=0;c<n;c++){const up=above&&above.length===n?-above[c].s[2]:0,dn=r<rows.length-1&&rows[r+1]===n?flip():0;row.push({r,c,n,s:[up,c<n-1?flip():0,dn,c?-row[c-1].s[1]:0]})}above=row;o.push(...row)});return o}
+const pst=$('#pstage'),board=$('#board');let pz=null;
+async function pzPic(p){if(p.img)return loadIm(p.img);const a=await loadIm('data:image/svg+xml,'+encodeURIComponent(pageSvg(p.i,true))),k=832/208;return paper(832,832,{x:-4,y:-4,k},a,200,BGOF[PAGES[p.i][0]])}
+async function openPuzzle(p){clearNext('puzzle');pz=null;$$('.pz').forEach(e=>e.remove());board.style.visibility='hidden';ask('Put together '+pageName(p)+'!');
+ const token=openPuzzle.t=(openPuzzle.t||0)+1,im=await pzPic(p);if(token!==openPuzzle.t)return;
+ const a=(im.naturalHeight||im.height)/(im.naturalWidth||im.width),rows=ROWS(Math.max(4,Math.min(12,+store.get('pieces','4')||4)),a),list=carve(rows);let mix=shuffle(list);for(let i=0;i<9&&mix.every((c,n)=>c===list[n]);i++)mix=shuffle(list);mix.forEach((c,n)=>c.spot=n);
+ pz={p,im,a,rows,list,left:list.length,done:false};list.forEach(c=>{const e=c.el=document.createElement('canvas');e.className='pz';e.setAttribute('aria-label','Puzzle piece');pst.append(e);grab(c)});pzFit()}
+function pzFit(){if(!pz)return;const W=pst.clientWidth,H=pst.clientHeight,d=Math.min(devicePixelRatio||1,2);if(W<50||H<50)return;const wide=W>H,{a,rows,list,im}=pz,n=list.length;
+ const mw=wide?W*.5:W-6,mh=wide?H-6:H*.52,w=Math.floor(Math.min(mw,mh/a)),h=Math.floor(w*a),bx=Math.round(wide?(mw-w)/2+3:(W-w)/2),by=Math.round(wide?(H-h)/2:3),rh=h/rows.length;
+ const t=.2*Math.min(rh,w/Math.max(...rows)),pad=Math.ceil(t*1.15+3),src=document.createElement('canvas');src.width=w*d;src.height=h*d;const sx=src.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(im,0,0,w*d,h*d);
+ board.width=w*d;board.height=h*d;Object.assign(board.style,{left:bx+'px',top:by+'px',width:w+'px',height:h+'px',visibility:''});const g=board.getContext('2d');
+ if(pz.done){g.drawImage(src,0,0);list.forEach(c=>c.el.style.display='none');return}
+ if(store.get('pzhint','1')==='1'){g.globalAlpha=.26;g.drawImage(src,0,0);g.globalAlpha=1}g.scale(d,d);g.strokeStyle='#1f335066';g.lineWidth=2;
+ let pw=0,phh=0;list.forEach(c=>{c.w=w/c.n;c.h=rh;c.x=c.c*c.w;c.y=c.r*rh;g.stroke(new Path2D(shapeOf(c,c.x,c.y,c.w,c.h,t)));pw=Math.max(pw,c.w);phh=Math.max(phh,c.h)});pw+=t*2.4;phh+=t*2.4;
+ const tx=wide?W*.5+14:0,ty=wide?0:by+h+12,tw=W-tx,th=H-ty;let best={k:0};for(let cols=1;cols<=n;cols++){const rr=Math.ceil(n/cols),k=Math.min(tw/cols/pw,th/rr/phh,1);if(k>best.k+.001)best={k,cols,rr}}
+ list.forEach(c=>{const e=c.el,cw=c.w+pad*2,ch=c.h+pad*2;e.width=Math.round(cw*d);e.height=Math.round(ch*d);Object.assign(e.style,{width:cw+'px',height:ch+'px',left:bx+c.x-pad+'px',top:by+c.y-pad+'px'});
+  const x=e.getContext('2d'),path=new Path2D(shapeOf(c,pad,pad,c.w,c.h,t));x.scale(d,d);x.save();x.clip(path);x.drawImage(src,(pad-c.x),(pad-c.y),w,h);x.restore();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke(path);x.strokeStyle='#1f335088';x.lineWidth=1;x.stroke(path);
+  c.cx=bx+c.x+c.w/2;c.cy=by+c.y+c.h/2;const col=c.spot%best.cols,row=c.spot/best.cols|0,inRow=row===best.rr-1?n-row*best.cols:best.cols;
+  c.k=best.k;c.sx=tx+tw*(col+.5+(best.cols-inRow)/2)/best.cols;c.sy=ty+th*(row+.5)/best.rr;rest(c)})}
+function rest(c){c.el.style.transform=c.in?'':`translate(${c.sx-c.cx}px,${c.sy-c.cy}px) scale(${c.k})`}
+function grab(c){const e=c.el;let id=null,x,y,moved;
+ const to=v=>{const q=pst.getBoundingClientRect(),lift=Math.min(34,c.h*.3);c.px=v.clientX-q.left;c.py=v.clientY-q.top-lift;e.style.transform=`translate(${c.px-c.cx}px,${c.py-c.cy}px)`};
+ e.onpointerdown=v=>{if(id!==null||c.in||pz?.done)return;id=v.pointerId;x=v.clientX;y=v.clientY;moved=false;try{e.setPointerCapture(id)}catch{}};
+ e.onpointermove=v=>{if(v.pointerId!==id)return;if(!moved&&Math.hypot(v.clientX-x,v.clientY-y)<6)return;moved=true;e.classList.add('drag');to(v)};
+ e.onpointercancel=v=>{if(v.pointerId===id){id=null;e.classList.remove('drag');rest(c)}};
+ e.onpointerup=v=>{if(v.pointerId!==id)return;id=null;e.classList.remove('drag');if(!moved){e.animate?.([{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'}],450);return}
+  if(Math.hypot(c.px-c.cx,c.py-c.cy)>Math.max(36,Math.min(c.w,c.h)*.6)){rest(c);return}
+  c.in=true;e.classList.add('in');rest(c);if(--pz.left){ding();sparkle(e);return}
+  const z=pz;setTimeout(()=>{if(pz!==z||current!=='puzzle')return;z.done=true;pzFit();yay();party();const t=`You put together ${pageName(z.p)}!`;$('#puzzle .ask').textContent=t;say(t);nextBtn('puzzle')},320)}}
+new ResizeObserver(()=>current==='puzzle'&&pzFit()).observe(pst);
+function puzzle(){openPuzzle(nextPic('puzzle')).catch(()=>nextBtn('puzzle'))}
+startOver.puzzle=()=>{stopParty();if(pz)openPuzzle(pz.p);tone([659,523])};
+$('#puzzlepane').innerHTML=`<svg viewBox="-6 -6 212 212"><g stroke="#fff" stroke-width="6" stroke-linejoin="round">${[{s:[0,1,-1,0],x:0,y:0,c:'#e5484d'},{s:[0,0,1,-1],x:1,y:0,c:'#2f7fd8'},{s:[1,-1,0,0],x:0,y:1,c:'#f6b91a'},{s:[-1,0,0,1],x:1,y:1,c:'#3fa35b'}].map(q=>`<path d="${shapeOf(q,q.x*100,q.y*100,100,100,24)}" fill="${q.c}"/>`).join('')}</g></svg>`;
 $('#colorpane').innerHTML=pageSvg(3,true);
 startOver.color=()=>{stopParty();if(pg)openPage(pg);tone([659,523])};
-const games={color,sort,spell,count,feel,dress:()=>dressM.open(),silly:()=>sillyM.open(),cook,draw};
+const games={color,puzzle,sort,spell,count,feel,dress:()=>dressM.open(),silly:()=>sillyM.open(),cook,draw};
 
 /* grown-ups: press and hold */
 let hold;const g=$('#grown');
-g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');drawList();pmsg('');drawPages();cmsg('');$('#mine').checked=store.get('mine','0')==='1';$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
+g.onpointerdown=()=>{g.textContent='Keep holding…';hold=setTimeout(()=>{$('#name').value=store.get('name','');drawPages();cmsg('');$$('#which input').forEach(i=>i.checked=i.value===which());$('#pieces').value=$('#pnum').textContent=store.get('pieces','4');$('#pzhint').checked=store.get('pzhint','1')==='1';$('#sayas').value=store.get('sayas','');$('#words').value=store.get('words',DEFAULT_WORDS);$('#hint').checked=store.get('hint','1')==='1';$('#voice').checked=voiceOn;$('#panel').hidden=false;g.textContent='Grown-ups: hold'},1200)};
 g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(hold);g.textContent='Grown-ups: hold'};
 $('#name').oninput=e=>store.set('name',e.target.value);
 $('#sayas').oninput=e=>store.set('sayas',e.target.value);
