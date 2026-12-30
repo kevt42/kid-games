@@ -1,4 +1,4 @@
-const CACHE = 'plane-games-v9';
+const CACHE = 'plane-games-v10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
