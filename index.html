@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .screen{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column}
 /* home: a cabin wall with four windows */
 #home{gap:10px}
-#windows,#bigwin{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,1fr);gap:8px 10px}
+#windows,#bigwin{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px 6px}
 .win{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;font-weight:700;font-size:16px;transition:transform .12s}
 .win:active{transform:scale(.96)}
 .pane{flex:1;min-height:0;width:100%;max-width:170px;border-radius:42%/32%;background:var(--sky);border:7px solid var(--rim);box-shadow:0 0 0 2px var(--seam);overflow:hidden}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .web .game{--pb:calc(64px + env(safe-area-inset-bottom))}
 .round.say{width:48px;height:48px}
 /* once she is done, clear leftovers out of the way of Next */
-.won .dim,.won #ppick .pp,.won#cook .tray{opacity:0;pointer-events:none}
+.won .dim,.won #ppick .pp,.won#cook .tray,.won#cook .kinds{opacity:0;pointer-events:none}
 .won #tpic{padding:0 80px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px}
 .round{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
@@ -105,11 +105,14 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .make{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-top:6px}
 .show{flex:1;min-height:0;position:relative}
 .show>svg{position:absolute;inset:0;width:100%;height:100%}
-.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kinds{display:flex;gap:5px;padding:5px;border-radius:18px;background:#1f33501c}
+.kinds button{flex:1;min-width:0;height:min(7.6vh,56px);border-radius:14px;padding:4px 3px;opacity:.75}.kinds svg{width:100%;height:100%;display:block}
+.kinds [aria-selected=true]{background:#fff;opacity:1;box-shadow:0 2px 0 rgba(31,51,80,.18)}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tray.five{grid-template-columns:repeat(5,1fr)}
-.tray div{height:min(9.5vh,78px);background:#d5e3f1;border:3px solid #fff;border-radius:16px;padding:4px;touch-action:none}
+.tray div{height:min(11vh,92px);background:#d5e3f1;border:3px solid #fff;border-radius:16px;padding:4px;touch-action:none}
 .tray svg{width:100%;height:100%;display:block;pointer-events:none}
-.tray .lift svg{opacity:.2}
+.tray .lift svg{opacity:.2}.tray .on{border-color:var(--green);background:#bfe3c4}.tray.five div{height:min(9.5vh,78px)}
 .show{touch-action:none}
 .ghost{position:fixed;width:104px;height:104px;margin:-78px 0 0 -52px;pointer-events:none;z-index:20}
 .ghost svg{width:100%;height:100%}
@@ -203,7 +206,8 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #tabs button{min-height:44px;border-radius:15px;font-weight:700;font-size:16px}
 #tabs [aria-selected=true]{background:#fff;box-shadow:0 2px 0 rgba(31,51,80,.18)}
 #tabs .holding{background:linear-gradient(#fff,#fff) left/0 100% no-repeat;animation:fill 1.2s linear forwards}@keyframes fill{to{background-size:100% 100%}}
-#bigwin{grid-template-rows:repeat(3,1fr)}#bigwin .win{justify-content:center;font-size:15px;white-space:nowrap}#bigwin .pane{flex:0 1 auto;aspect-ratio:1/1.2}
+#windows .win{font-size:clamp(12px,3.7vw,16px);white-space:nowrap}#windows .pane{flex:0 1 auto;aspect-ratio:1/1.45}#windows .win{justify-content:center}
+#bigwin{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}#bigwin .win{justify-content:center;font-size:15px;white-space:nowrap}#bigwin .pane{flex:0 1 auto;aspect-ratio:1/1.2}
 /* big kid games */
 .e{line-height:1;display:grid;place-items:center}
 .picks{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:12px;--z:min(38vw,17vh);max-width:calc(var(--z)*2 + 14px);margin:0 auto}
@@ -280,7 +284,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .lvb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lvb button{padding:13px 8px;border-radius:14px;background:var(--wall);font-weight:700}
 @media (orientation:landscape){
  .game{--pb:calc(18px + env(safe-area-inset-bottom))}.web .game{--pb:calc(30px + env(safe-area-inset-bottom))}.won #tpic{padding:0 0 84px}
- #windows,#bigwin{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:4px 10px}.win{font-size:14px;gap:2px}
+ #windows,#bigwin{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr);gap:4px 10px}.win{font-size:14px;gap:2px}
  #tstage{flex-direction:row}#tpic{width:34%;height:auto}
  #pic{height:24%;font-size:18vh}
  .photo #pic{position:absolute;left:0;top:8px;bottom:8px;width:30%;height:auto}
@@ -291,8 +295,8 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
  .animal{font-size:min(12vw,17vh)}#pen{font-size:min(9vw,15vh)}
  #ringy{width:min(34vw,54vh);height:min(34vw,54vh)}.fcell,.face{width:min(16vw,34vh);height:min(16vw,34vh)}
  .cr{height:46px}
- .make{flex-direction:row;align-items:stretch}.ctl{width:52%}.tray div{height:min(24vh,92px)}
- #bigwin{grid-template-rows:repeat(2,1fr)}#bigwin .pane{width:auto;height:calc(100% - 26px)}#tabs button{min-height:36px}#tabs{padding:4px}
+ .make{flex-direction:row;align-items:stretch}.ctl{width:52%}.tray div,.tray.five div{height:min(21vh,92px)}.kinds button{height:min(13vh,56px)}
+ #bigwin{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr)}#windows .pane,#bigwin .pane{width:auto;height:calc(100% - 26px)}#tabs button{min-height:36px}#tabs{padding:4px}
  #rhstage,#ststage,#swstage,#gstage{flex-direction:row;gap:14px}
  .picks,.picks.n3{--z:min(17vw,30vh);max-width:calc(var(--z)*2 + 14px)}.picks.nums{--z:min(11vw,22vh);max-width:none;flex:none;margin-bottom:4px}
  #rtop{--z:min(20vw,46vh)}
@@ -323,6 +327,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
     <button class="win" data-go="feel"><span class="pane" id="feelpane"></span>Feelings</button>
     <button class="win" data-go="dress"><span class="pane" style="background:#f3c6e2" id="dresspane"></span>Dress up</button>
     <button class="win" data-go="silly"><span class="pane" style="background:#d5e8a8" id="sillypane"></span>Silly faces</button>
+    <button class="win" data-go="unicorn"><span class="pane" style="background:#cfc3f7" id="unipane"></span>Unicorn</button>
     <button class="win" data-go="cook"><span class="pane" style="background:#ffe08a" id="cookpane"></span>Cooking</button>
     <button class="win" data-go="color"><span class="pane" style="background:#bfe6ea" id="colorpane"></span>Coloring</button>
     <button class="win" data-go="memory"><span class="pane" style="background:#cdd5f7" id="memorypane"></span>Memory</button>
@@ -351,9 +356,10 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 <section id="memory" class="screen game" style="--bg:#dbe1fa" hidden><div class="bar"></div><div class="stage" id="mstage"><div id="cards"></div></div></section>
 <section id="count" class="screen game" style="--bg:#c4e8cb" hidden><div class="bar"></div><div class="stage" id="countstage"><div id="pen"></div><div id="field"></div></div></section>
 <section id="feel" class="screen game" style="--bg:#c5e4f5" hidden><div class="bar"></div><div class="stage" id="feelstage"><div id="spot"><div id="ringy"></div></div><div id="faces"></div></div></section>
-<section id="dress" class="screen game" style="--bg:#f9dcee" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="tray"></div></div></div></section>
-<section id="silly" class="screen game" style="--bg:#e3f0c4" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="tray"></div></div></div></section>
-<section id="cook" class="screen game" style="--bg:#ffedb8" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="tray five"></div></div></div></section>
+<section id="dress" class="screen game" style="--bg:#f9dcee" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="kinds" role="tablist"></div><div class="tray"></div></div></div></section>
+<section id="silly" class="screen game" style="--bg:#e3f0c4" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="kinds" role="tablist"></div><div class="tray"></div></div></div></section>
+<section id="unicorn" class="screen game" style="--bg:#dfd6fb" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="kinds" role="tablist"></div><div class="tray"></div></div></div></section>
+<section id="cook" class="screen game" style="--bg:#ffedb8" hidden><div class="bar"></div><div class="make"><div class="show"></div><div class="ctl"><div class="kinds" role="tablist"></div><div class="tray five"></div></div></div></section>
 <section id="color" class="screen game" style="--bg:#cdeef0" hidden><div class="bar"></div><div class="stage" id="cstage"><div id="page"></div><canvas id="rub"></canvas></div></section>
 <section id="puzzle" class="screen game" style="--bg:#ffe5cc" hidden><div class="bar"></div><div class="stage" id="pstage"><canvas id="board"></canvas></div></section>
 <section id="draw" class="screen game" style="--bg:#d9cdf0" hidden><div class="bar"></div><div id="paper"><canvas></canvas></div><div id="crayons"></div></section>
@@ -395,7 +401,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
-  <small>Version 12</small>
+  <small>Version 13</small>
 </section>
 
 <script>
@@ -630,18 +636,42 @@ let mug={head:0};
 const part=(m,k)=>m[k]==null?'':`<g${k==='head'?'':` data-k="${k}"`}>${SILLY[k].items[m[k]][1]}</g>`;
 const mugArt=m=>(m.more===5?['ears','head','hair','eyes','nose','more','mouth']:['ears','head','hair','more','eyes','nose','mouth']).map(k=>part(m,k)).join('');
 
-/* the tray always offers a bit of everything; each piece used is swapped for a new one */
-function maker(id,cats,slots,get,set,draw,vb,thumb,q){const root=$('#'+id),show=root.querySelector('.show'),tray=root.querySelector('.tray'),offer=[];
- const pic=(k,i)=>`<svg viewBox="${cats[k].items[i][2]||cats[k].box}">${thumb?.(k,i)||cats[k].items[i][1]}</svg>`;
- const paint=()=>show.innerHTML=`<svg viewBox="${vb}">${draw(get())}</svg>`;
- const refill=n=>{const k=slots[n],L=cats[k].items.length;let i=offer[n]??-1;for(let t=0;t<L;t++){i=(i+1)%L;if(get()[k]!==i&&!slots.some((z,m)=>m!==n&&z===k&&offer[m]===i))break}offer[n]=i};
- function tile(n){const k=slots[n],i=offer[n],b=document.createElement('div');b.setAttribute('aria-label',cats[k].items[i][0]);b.dataset.slot=k;b.innerHTML=pic(k,i);
-  source(b,pic(k,i),(x,y)=>{if(!over(show,x,y))return;set({...get(),[k]:i});paint();ding();sparkle(show.querySelector(`[data-k="${k}"]`)||show);refill(n);b.replaceWith(tile(n))},cats[k].items[i][0]);return b}
- function trayAll(){tray.innerHTML='';slots.forEach((_,n)=>{if(offer[n]==null)refill(n);tray.append(tile(n))})}
- placed(show,e=>e.target.closest?.('[data-k]')?.dataset.k,k=>pic(k,get()[k]),k=>show.querySelectorAll(`[data-k="${k}"]`).forEach(g=>g.style.opacity=0),(k,x,y,no)=>{if(!no&&!over(show,x,y)){const w={...get()};delete w[k];set(w)}paint()});
- return{open(){paint();trayAll();ask(q)},redo(){const m=Object.keys(cats)[0];set({[m]:get()[m]});paint();tone([659,523])}}}
-const dressM=maker('dress',DRESS,['top','bottom','shoe','hat','top','bottom','bag','look'],()=>wear,w=>{if(w.top===4&&w.bottom!=null)delete w[wear.top===4?'top':'bottom'];wear=w},doll,'20 -4 172 326',(k,i)=>k==='look'?lookThumb(i):'','Drag on some clothes!');
-const sillyM=maker('silly',SILLY,['eyes','nose','mouth','ears','hair','more','eyes','head'],()=>mug,m=>mug=m,mugArt,'-8 -4 216 224',null,'Drag on some silly parts!');
+/* unicorn: 260 x 240, facing right. Stickers go anywhere, like pizza toppings */
+const hornArt=(c,s)=>`<path d="M181 56L216 4L203 60Z" fill="${c}"/>`+[[186,48,205,51],[193,38,207,41],[201,27,210,29]].map(([a,b,x,y],i)=>ln(`M${a} ${b}L${x} ${y}`,s[i%s.length],4)).join('');
+const maneArt=(a,b,c)=>[[164,56,17,a],[150,70,18,b],[140,88,18,c],[131,106,17,a],[122,122,14,b],[178,54,13,b],[192,60,10,c]].map(q=>ci(...q)).join('');
+const tailArt=(a,b,c)=>ln('M56 138Q24 136 26 176 28 196 14 206',a,15)+ln('M58 144Q36 146 38 180 40 200 28 212',b,13)+ln('M60 150Q48 156 50 184 50 200 42 212',c,11);
+const wing=(a,b,c)=>pa('M126 140Q120 78 56 54 60 74 70 82 54 82 48 80 56 100 72 104 62 108 56 106 72 134 126 140Z',a)+pa('M122 136Q110 98 76 78 82 92 90 98 80 100 76 98 86 122 122 136Z',b)+(c||'');
+const LEGX=[78,98,136,156],boots=f=>LEGX.map(f).join(''),daisy=(x,y,k,c,m)=>[0,72,144,216,288].map(d=>ci(x+k*Math.cos(d/57.3),y+k*Math.sin(d/57.3),k*.72,c)).join('')+ci(x,y,k*.62,m);
+const flutter=(c,d)=>mir(el2(82,88,20,16,c)+el2(86,112,14,12,d))+el2(100,100,5,20,K);
+const COATS=['#ffffff','#fbc4dc','#d9c8f7','#bfe2f8','#bdebd3','#ffd9b8'],MANES=[['a rainbow mane','#e5484d','#f6b91a','#2f7fd8'],['a pink mane','#ee6fa4','#f7a1c4','#d94a8a'],['a purple mane','#8a5cc9','#b995ea','#6b3fae'],['a blue mane','#2f7fd8','#8cc7f0','#1f5fae'],['a sunset mane','#f0803c','#ffd34d','#ee6fa4'],['a minty mane','#3fa35b','#8fdcb8','#2aa7a0']];
+const UNI={coat:{n:'colors',box:'132 6 112 118',must:1,items:['white','pink','purple','blue','mint green','peach'].map(n=>[n+' unicorn',''])},
+ mane:{n:'manes',box:'98 34 110 108',must:1,items:MANES.map(([n,...c])=>[n,maneArt(...c)])},
+ horn:{n:'horns',box:'168 0 60 66',must:1,items:[['a golden horn',hornArt('#f6b91a',['#d99a00'])],['a rainbow horn',hornArt('#ffd34d',['#e5484d','#3fa35b','#2f7fd8'])],['a pink horn',hornArt('#ee6fa4',['#fff'])],['a silver horn',hornArt('#b9c6d6',['#7b8ca3'])],['an icy blue horn',hornArt('#6fc3ea',['#fff'])],['a candy cane horn',hornArt('#ffffff',['#e5484d'])]]},
+ hat:{n:'bows and crowns',box:'124 14 84 66',items:[['a red bow',pa('M158 50L130 30V68ZM158 50L186 30V68Z','#e5484d')+ci(158,50,9,'#b3322a')],['a flower crown',[[140,66],[158,53],[178,50],[198,57]].map(([x,y],i)=>daisy(x,y,8,['#ee6fa4','#ffffff','#f0803c','#b995ea'][i],'#ffd34d')).join('')],['a golden crown',`<g transform="rotate(-24 158 48)">`+pa('M134 60L130 26L145 42L158 20L171 42L186 26L182 60Z','#f6b91a')+ci(158,50,5,'#e5484d')+ci(144,51,4,'#2f7fd8')+ci(172,51,4,'#2f7fd8')+'</g>'],['a butterfly',`<g transform="translate(94 -18) rotate(-12 60 66) scale(.66)">${flutter('#2f7fd8','#8cc7f0')}</g>`],['a big daisy',daisy(156,50,15,'#ffffff','#f6b91a')],['a party hat',`<g transform="rotate(-28 156 60)">`+pa('M134 64L156 16L178 64Q156 72 134 64Z','#8a5cc9')+ci(152,42,4,'#ffe066')+ci(162,54,4,'#fff')+ci(146,58,4,'#ee6fa4')+ci(156,16,7,'#ffe066')+'</g>']]},
+ wing:{n:'wings',box:'40 46 94 102',items:[['white wings',wing('#e3ebf6','#ffffff')],['pink wings',wing('#ee6fa4','#fbc4dc')],['golden wings',wing('#f6b91a','#ffe99a')],['rainbow wings',wing('#e5484d','#ffd34d',pa('M118 131Q108 108 92 97 98 118 118 131Z','#2f7fd8'))],['butterfly wings',pa('M122 140Q60 124 50 82 54 50 84 58 116 72 122 140Z','#8a5cc9')+pa('M122 140Q72 158 58 136 58 116 80 118Z','#f0803c')+ci(74,82,10,'#ffd34d')+ci(94,96,6,'#fff')],['dragon wings',pa('M126 140Q118 76 62 50L56 82Q70 80 74 92 60 94 56 112 76 106 84 120 100 118 126 140Z','#3fa35b')+ln('M124 136Q108 84 64 54M122 134L60 108','#2c7541',4)]]},
+ shoe:{n:'shoes',box:'62 176 112 62',items:[['red boots',boots(x=>pa(`M${x-10} 194H${x+10}V218Q${x+18} 220 ${x+17} 230H${x-10}Z`,'#e5484d')+ln(`M${x-9} 196H${x+9}`,'#fff',5))],['yellow rain boots',boots(x=>pa(`M${x-10} 190H${x+10}V218Q${x+18} 220 ${x+17} 230H${x-10}Z`,'#f6b91a')+ln(`M${x-9} 228H${x+16}`,'#d99a00',4))],['rainbow socks',boots(x=>['#e5484d','#f6b91a','#3fa35b','#2f7fd8'].map((c,i)=>ln(`M${x-7} ${198+i*9}H${x+7}`,c,9)).join(''))],['sparkly purple shoes',boots(x=>pa(`M${x-10} 208H${x+10}V218Q${x+18} 220 ${x+17} 230H${x-10}Z`,'#8a5cc9')+ci(x-3,217,2.5,'#ffe066')+ci(x+6,224,2.5,'#fff'))],['roller skates',boots(x=>pa(`M${x-10} 196H${x+10}V212Q${x+18} 214 ${x+17} 222H${x-10}Z`,'#ee6fa4')+ci(x-5,228,5,K)+ci(x+10,228,5,K))],['green striped socks',boots(x=>ln(`M${x} 198V224`,'#fff',19)+[199,210,221].map(y=>ln(`M${x-7} ${y}H${x+7}`,'#3fa35b',5)).join(''))]]},
+ stick:{n:'stickers',box:'-20 -20 40 40',free:1,items:[['a star',star(0,0,.34,'#f6b91a')],['a heart',heart(0,0,.32,'#e5484d')],['a flower',daisy(0,0,8.5,'#ee6fa4','#ffd34d')],['a moon',pa('M5 -16A16 16 0 1 0 15 7A13 13 0 0 1 5 -16Z','#2f7fd8')],['a rainbow',[[16,'#e5484d'],[11,'#f6b91a'],[6,'#3fa35b']].map(([q,c])=>`<path d="M${-q} 7A${q} ${q} 0 0 1 ${q} 7" fill="none" stroke="${c}" stroke-width="5"/>`).join('')],['a butterfly',`<g transform="scale(.42) translate(-100 -100)">${flutter('#8a5cc9','#f48fb8')}</g>`]]}};
+const uniNew=()=>({coat:0,mane:0,horn:0,st:[]});let uni=uniNew();
+function uniArt(w,bare){const c=COATS[w.coat],m=MANES[w.mane].slice(1),g=k=>w[k]==null?'':`<g data-k="${k}">${UNI[k].items[w[k]][1]}</g>`,sh='#1f335018';
+ return(bare?'':tailArt(...m))+[98,156].map(x=>ln(`M${x} 168V220`,c,19)+ln(`M${x} 168V220`,sh,19)).join('')+[78,136].map(x=>ln(`M${x} 168V220`,c,19)).join('')+LEGX.map(x=>ln(`M${x-6} 226H${x+6}`,'#b79bd6',9)).join('')+g('shoe')+el2(114,150,64,39,c)+ln('M144 142L176 96',c,46)
+ +pa('M160 62L152 26L182 48Z',c)+pa('M162 54L158 36L173 48Z','#f7a1c4')+ci(186,84,36,c)+el2(214,98,22,17,c)+el2(217,99,17,12,'#f7a1c455')+el2(222,94,2.5,3.5,K)+ln('M206 106Q214 112 222 106',K,3)+ci(192,104,7,'#f48fb888')+ci(198,82,8,K)+ci(200.5,79,3,'#fff')+ln('M203 74L209 69M206 79L213 76',K,3)
+ +g('wing')+maneArt(...m)+UNI.horn.items[w.horn][1]+g('hat')+(w.st||[]).map((t,n)=>`<g data-k="s${n}" transform="translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})"><circle r="17" fill="transparent"/>${UNI.stick.items[t.i][1]}</g>`).join('')}
+
+/* the tray: picture tabs for the kinds of things, and every piece of that kind at once */
+function maker(id,cats,first,get,set,draw,vb,thumb,q){const root=$('#'+id),show=root.querySelector('.show'),tray=root.querySelector('.tray'),tabs=root.querySelector('.kinds');let cur=first;
+ const pic=(k,i)=>`<svg viewBox="${cats[k].items[i][2]||cats[k].box}">${thumb?.(k,i)||cats[k].items[i][1]}</svg>`,kn=k=>/^s\d/.test(k)?+k.slice(1):-1;
+ const paint=()=>{show.innerHTML=`<svg viewBox="${vb}">${draw(get())}</svg>`;[...tray.children].forEach((b,i)=>b.classList.toggle('on',!cats[cur].free&&get()[cur]===i))};
+ const stickAt=(i,x,y)=>{const p=new DOMPoint(x,y).matrixTransform(show.querySelector('svg').getScreenCTM().inverse()),[a,b,w,h]=vb.split(' ').map(Number),s=(get().st||[]).slice(-39);return{...get(),st:[...s,{i,x:Math.max(a+12,Math.min(a+w-12,p.x)),y:Math.max(b+12,Math.min(b+h-12,p.y))}]}};
+ function open(k){cur=k;[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.kind===k));tray.innerHTML='';
+  cats[k].items.forEach((it,i)=>{const b=document.createElement('div');b.setAttribute('aria-label',it[0]);b.dataset.slot=k;b.innerHTML=pic(k,i);
+   source(b,pic(k,i),(x,y)=>{if(!over(show,x,y))return;set(cats[k].free?stickAt(i,x,y):{...get(),[k]:i});paint();ding();sparkle(show.querySelector(`[data-k="${cats[k].free?'s'+(get().st.length-1):k}"]`)||show)},it[0]);tray.append(b)});paint()}
+ Object.keys(cats).forEach(k=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-label',cats[k].n);b.dataset.kind=k;b.innerHTML=pic(k,0);b.onclick=()=>{open(k);say(cats[k].n)};tabs.append(b)});
+ placed(show,e=>e.target.closest?.('[data-k]')?.dataset.k,k=>kn(k)<0?pic(k,get()[k]):pic('stick',get().st[kn(k)].i),k=>show.querySelectorAll(`[data-k="${k}"]`).forEach(g=>g.style.opacity=0),(k,x,y,no)=>{const n=kn(k),inside=over(show,x,y);
+  if(!no&&n>=0){const t=get().st[n];if(t){set({...get(),st:get().st.filter((_,m)=>m!==n)});if(inside)set(stickAt(t.i,x,y))}}else if(!no&&!inside){const w={...get()};delete w[k];set(w)}paint()});
+ return{open(){open(cur);ask(q)},redo(){const w={};Object.keys(cats).forEach(k=>{if(cats[k].must)w[k]=get()[k]});set(w);paint();tone([659,523])}}}
+const dressM=maker('dress',DRESS,'top',()=>wear,w=>{if(w.top===4&&w.bottom!=null)delete w[wear.top===4?'top':'bottom'];wear=w},doll,'20 -4 172 326',(k,i)=>k==='look'?lookThumb(i):'','Drag on some clothes!');
+const sillyM=maker('silly',SILLY,'eyes',()=>mug,m=>mug=m,mugArt,'-8 -4 216 224',null,'Drag on some silly parts!');
+const uniM=maker('unicorn',UNI,'mane',()=>uni,w=>uni=w,uniArt,'0 0 244 238',(k,i)=>k==='coat'?uniArt({coat:i,mane:0,horn:0},1):'','Decorate the unicorn!');
 
 /* cooking: drag sauces and toppings on, pull them off again */
 const FOOD={pizza:{base:[['tomato sauce','#d9482f'],['white sauce','#f7ead0'],['green sauce','#7fae4d']],
@@ -664,13 +694,15 @@ placed(cshow,e=>{const n=e.target.closest?.('[data-n]')?.dataset.n;return n==nul
 function eat(){if(eaten)return;const P=plates[dish].p,F=FOOD[dish],c={};if(!P.length){$$('#cook .tray div').slice(F.base.length).forEach(nudge);return ask('Drag on some toppings!')}
  P.forEach(t=>c[t.i]=(c[t.i]||0)+1);const l=Object.entries(c).map(([i,n])=>F.tops[i][0]==='cheese'?'cheese':n+' '+F.tops[i][n>1?1:0]);
  const t='Yum! '+(l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0])+'!';party(true);plates[dish].p=[];cookPaint();yay();cshow.querySelector('svg').classList.add('hop');$('#cook .ask').textContent=l.length>3?'Yum!':t;say(t);eaten=true;nextBtn('cook')}
-function cookTray(){const F=FOOD[dish],T=$('#cook .tray');T.innerHTML='';const add=(pic,name,drop)=>{const b=document.createElement('div');b.setAttribute('aria-label',name);b.innerHTML=pic;source(b,pic,(x,y)=>{if(over(cshow,x,y))drop(x,y)},name);T.append(b)};
+['pizza','cake'].forEach(d=>{const b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-label',d);b.dataset.kind=d;b.innerHTML=`<svg viewBox="0 0 200 200">${plateArt(d,0,d==='pizza'?[{i:1,x:70,y:80,a:0},{i:1,x:130,y:90,a:0},{i:1,x:92,y:136,a:0}]:[{i:1,x:70,y:78,a:0},{i:1,x:130,y:78,a:0}])}</svg>`;b.onclick=()=>{stopParty();clearNext('cook');eaten=false;dish=d;cook();say(d)};$('#cook .kinds').append(b)});
+function cookTray(){$$('#cook .kinds button').forEach(b=>b.setAttribute('aria-selected',b.dataset.kind===dish));const F=FOOD[dish],T=$('#cook .tray');T.innerHTML='';const add=(pic,name,drop)=>{const b=document.createElement('div');b.setAttribute('aria-label',name);b.innerHTML=pic;source(b,pic,(x,y)=>{if(over(cshow,x,y))drop(x,y)},name);T.append(b)};
  F.base.forEach(([n,c],i)=>add(jar(c),n,()=>{plates[dish].b=i;cookPaint();ding();sparkle(cshow)}));F.tops.forEach((t,i)=>add(topPic(t),t[0],(x,y)=>putOn(i,x,y)))}
 function cook(){clearNext('cook');if(eaten)dish=dish==='pizza'?'cake':'pizza';eaten=false;cookPaint();cookTray();ask(dish==='pizza'?'Make a pizza!':'Decorate a cake!')}
-const startOver={dress:()=>dressM.redo(),silly:()=>sillyM.redo(),cook:()=>{stopParty();clearNext('cook');eaten=false;plates[dish].p=[];cook();tone([659,523])}};
+const startOver={dress:()=>dressM.redo(),silly:()=>sillyM.redo(),unicorn:()=>uniM.redo(),cook:()=>{stopParty();clearNext('cook');eaten=false;plates[dish].p=[];cook();tone([659,523])}};
 $('#cook .yum').onclick=()=>eat();
 $('#dresspane').innerHTML=`<svg viewBox="20 0 160 160">${doll({look:0,top:0,hat:4})}</svg>`;
 $('#sillypane').innerHTML=`<svg viewBox="-5 -5 210 215">${mugArt({head:4,eyes:0,nose:0,mouth:2,ears:4})}</svg>`;
+$('#unipane').innerHTML=`<svg viewBox="128 -4 118 142">${uniArt({coat:0,mane:0,horn:0})}</svg>`;
 $('#cookpane').innerHTML=`<svg viewBox="0 0 200 200">${plateArt('pizza',0,[[1,70,70],[1,130,80],[1,90,135],[3,100,95],[5,60,115],[5,140,125],[3,115,50]].map(([i,x,y])=>({i,x,y,a:0})))}</svg>`;
 
 /* coloring: rub a finger over the outline and the color shows through */
@@ -1236,7 +1268,7 @@ $$('.lvb button').forEach(b=>b.onclick=()=>{Object.keys(BIG).forEach(k=>{store.s
  set('grid4',V([0,1,2,3,4,5,6,7,8].map(i=>sq(8+i%3*29,8+(i/3|0)*29,26,'#fff')+(i===4?T('?',50,59,22,'#2f7fd8'):T(['🍎','🍌','🍇'][(i%3+(i/3|0))%3],21+i%3*29,28+(i/3|0)*29,18))).join('')));
  set('story',V(T('🥚',24,46,28)+T('🐣',50,70,28)+T('🐥',76,94,28)))}
 
-const games={rhyme,starts,adding,numhop,swap,copyme,maze,grid4,story,trace,memory,next,size,color,puzzle,sort,spell,count,feel,dress:()=>dressM.open(),silly:()=>sillyM.open(),cook,draw};
+const games={rhyme,starts,adding,numhop,swap,copyme,maze,grid4,story,trace,memory,next,size,color,puzzle,sort,spell,count,feel,dress:()=>dressM.open(),silly:()=>sillyM.open(),unicorn:()=>uniM.open(),cook,draw};
 
 /* grown-ups: press and hold */
 let hold;const g=$('#grown');
