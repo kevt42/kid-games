@@ -202,6 +202,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:20px;background:var(--seam);flex:none}
 #tabs button{min-height:44px;border-radius:15px;font-weight:700;font-size:16px}
 #tabs [aria-selected=true]{background:#fff;box-shadow:0 2px 0 rgba(31,51,80,.18)}
+#tabs .holding{background:linear-gradient(#fff,#fff) left/0 100% no-repeat;animation:fill 1.2s linear forwards}@keyframes fill{to{background-size:100% 100%}}
 #bigwin{grid-template-rows:repeat(3,1fr)}#bigwin .win{justify-content:center;font-size:15px;white-space:nowrap}#bigwin .pane{flex:0 1 auto;aspect-ratio:1/1.2}
 /* big kid games */
 .e{line-height:1;display:grid;place-items:center}
@@ -310,7 +311,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 </head>
 <body>
 <main id="home" class="screen">
-  <div id="tabs" role="tablist"><button role="tab" data-t="my">⭐ My games</button><button role="tab" data-t="big">🚀 Big kid games</button></div>
+  <div id="tabs" role="tablist"><button role="tab" data-t="my">⭐ My games</button><button role="tab" data-t="big">🚀 Big kids: hold</button></div>
   <div id="windows">
     <button class="win" data-go="mix"><span class="pane" style="background:#fff3c9" id="mixpane"></span>Mix it up</button>
     <button class="win" data-go="sort"><span class="pane" style="background:#ffd9a8" id="sortpane"></span>Sorting</button>
@@ -394,7 +395,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
   <p><b>Playing together helps most.</b> Ask what else is round, count things in the cabin, or make the faces together.</p>
   <p><b>Keep her in the app:</b> turn on Guided Access in Settings › Accessibility, then triple-click the side button here.</p>
   <button id="done">Done</button>
-  <small>Version 11</small>
+  <small>Version 12</small>
 </section>
 
 <script>
@@ -1216,8 +1217,13 @@ function storyDeal(){const {name,cards}=sy,n=cards.length,A=$('#yslots'),T=$('#y
 again2('story',()=>storyDeal());
 
 /* the two tabs on the home screen */
-function tab(t){store.set('tab',t);$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('#windows').hidden=t==='big';$('#bigwin').hidden=t!=='big'}
-$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(store.get('tab','my')==='big'?'big':'my');
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('#windows').hidden=t==='big';$('#bigwin').hidden=t!=='big'}
+/* opening the big kid tab takes a hold, like Grown-ups. The app always starts on My games */
+{const [my,big]=$$('#tabs button'),name=()=>big.textContent=$('#bigwin').hidden?'🚀 Big kids: hold':'🚀 Big kid games';let t;
+ const stop=()=>{clearTimeout(t);big.classList.remove('holding');name()};
+ my.onclick=()=>{tab('my');stop()};
+ big.onpointerdown=()=>{if(!$('#bigwin').hidden)return;clearTimeout(t);big.classList.add('holding');big.textContent='Keep holding…';t=setTimeout(()=>{tab('big');stop();ding()},1200)};
+ big.onpointerup=big.onpointerleave=big.onpointercancel=stop;tab('my');name()}
 const bigList=()=>$('#lvnow').textContent=Object.keys(BIG).map(k=>`${BIG[k][0]} ${lv(k)} of ${BIG[k][1]}`).join(' · ');
 $$('.lvb button').forEach(b=>b.onclick=()=>{Object.keys(BIG).forEach(k=>{store.set('lv-'+k,Math.max(1,Math.min(BIG[k][1],lv(k)+ +b.dataset.d)));store.set('st-'+k,'0')});bigList()});
 {const V=(a,v='0 0 100 100')=>`<svg viewBox="${v}">${a}</svg>`,T=(t,x,y,z,f=K)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`,sq=(x,y,w,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="8" fill="${f}"/>`;
